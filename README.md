@@ -5,9 +5,20 @@ A local Next.js and PostgreSQL demo of the IIT Indore campus timetable. Start in
 ## Run on Windows
 
 1. Start your PostgreSQL service. Use your existing instibus database with the nine public tables, transit.bookings and transit.payments. For a fresh database only, run database/fresh-demo.sql in its query tab to create all 11 tables and the sample data.
-2. Copy .env.example to .env.local beside package.json. Fill in your local PostgreSQL password and check the host, port, role and database name. An existing DATABASE_URL takes precedence over these settings.
+2. Copy .env.example to .env.local beside package.json. Fill in your local PostgreSQL password and check the host, port, role and database name. An existing DATABASE_URL takes precedence over these settings. Also fill in the Google sign-in values described below.
 3. Run npm install, then npm run dev. Visit http://localhost:3000.
 4. Open Project Data and select Trips. The sample data has 12 trips. The Monday morning shuttle should also appear on the weekly timetable.
+
+## Google sign-in
+
+Every page and API route requires a login. To set it up once:
+
+1. In Google Cloud Console go to APIs & Services > Credentials > Create credentials > OAuth client ID, type Web application.
+2. Add the authorized redirect URI http://localhost:3000/api/auth/google/callback (add your deployed URL's equivalent later).
+3. Put the client ID and secret in .env.local as GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET. Set SESSION_SECRET to the output of openssl rand -base64 32.
+4. Restart npm run dev and open http://localhost:3000. You will land on /login.
+
+Only emails ending in ALLOWED_EMAIL_DOMAIN (default iiti.ac.in) can sign in. A person is matched to an existing public."User" row by email; first-time sign-ins get a new row (roll number and year are derived from the email, e.g. ce250004008@iiti.ac.in).
 
 ## Screens
 
@@ -16,6 +27,6 @@ A local Next.js and PostgreSQL demo of the IIT Indore campus timetable. Start in
 - Trip Requests lets the demo passenger submit requests for a scheduled trip and view their status.
 - Project Data shows all 11 tables, including waitlist and other passengers' sample records, with 25 records per page.
 
-This is a local demonstration with a shared demo passenger and a data browser. Use sample records. INSTIBUS_DEMO_USER_ID selects the existing passenger used by bookings and requests. It defaults to 101 (Aarav Patel). For example, 102 has a seeded trip request. Restart the app after changing the environment.
+This is a local demonstration with a data browser. Use sample records. Bookings and requests belong to whoever is signed in; INSTIBUS_DEMO_USER_ID is no longer used.
 
 The PDF's check on available_seats requires a positive number. On that schema, reserving the last seat is rejected and the transaction rolls back. The app reads the database's actual constraint; it does not require a migration. Payments shown here are database records, and the app does not process charges.

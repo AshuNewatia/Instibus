@@ -1,6 +1,8 @@
+import { getUserId, unauthorized } from '../../../lib/session';
 import pool from '../../../lib/db';
 
 export async function GET(request) {
+  if (!(await getUserId())) return unauthorized();
   const params = new URL(request.url).searchParams;
   try {
     const { rows } = await pool.query(

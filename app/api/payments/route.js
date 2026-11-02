@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import pool from '../../../lib/db';
-import { demoUserId } from '../../../lib/demo';
+import { getUserId, unauthorized } from '../../../lib/session';
 
 class PaymentError extends Error {
   constructor(message, status) {
@@ -71,6 +71,9 @@ async function checkout(client, booking, credentials, keyId) {
 }
 
 export async function POST(request) {
+  const userId = await getUserId();
+  if (!userId) return unauthorized();
+
   if (!request.headers.get('content-type')?.startsWith('application/json'))
     return Response.json({ error: 'Send JSON.' }, { status: 415 });
   const body = await request.json().catch(() => null);
@@ -88,7 +91,7 @@ export async function POST(request) {
     const { rows: [booking] } = await client.query(
       `SELECT b.booking_id, b.razorpay_order_id, b.checkout_amount_paise, (r.fare * 100)::int AS fare_paise
        FROM transit.bookings b JOIN public.trip_schedule t USING (trip_id) JOIN public.route r USING (route_id)
-       WHERE b.booking_id = $1 AND b.user_id = $2 FOR UPDATE OF b`, [body.booking_id, demoUserId]);
+       WHERE b.booking_id = $1 AND b.user_id = $2 FOR UPDATE OF b`, [body.booking_id, userId]);
     if (!booking) throw new PaymentError('Booking not found for this passenger.', 404);
     if (body.action === 'verify') verifySignature(booking, body, secret);
     const paid = await client.query('SELECT razorpay_payment_id FROM transit.payments WHERE booking_id = $1', [body.booking_id]);

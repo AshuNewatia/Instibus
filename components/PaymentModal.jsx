@@ -22,7 +22,7 @@ export default function PaymentModal({ bus, user, onClose, onSuccess }) {
     <form onSubmit={submit} className="w-full max-w-md space-y-4 rounded-2xl bg-white p-6">
       <h2 className="text-2xl font-black">Reserve seats</h2>
       <p>{bus.route_from} → {bus.route_to}<br/>{bus.day_of_week} · {bus.departure_time.slice(0,5)} · {bus.bus_number}</p>
-      <p className="rounded-lg bg-yellow-50 p-3">{user ? user.user_name + ' · ' + user.roll_no : 'Demo passenger unavailable'}</p>
+      <p className="rounded-lg bg-yellow-50 p-3">{user ? user.user_name + ' · ' + user.roll_no : 'Passenger unavailable'}</p>
       <label className="block">Seats<input className="ml-3 w-16 rounded border p-1" type="number" min="1" max={Math.min(5,bus.available_seats)} required value={seats} onChange={e => setSeats(e.target.value)} /></label>
       <p>Fare for this reservation <strong>₹{(Number(bus.fare) * Number(seats)).toFixed(2)}</strong></p>
       {error && <p role="alert">{error}</p>}
