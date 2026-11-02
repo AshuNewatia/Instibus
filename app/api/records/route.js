@@ -1,7 +1,9 @@
+import { getUserId, unauthorized } from '../../../lib/session';
 import pool from '../../../lib/db';
 import { projectTables } from '../../../lib/tables';
 
 export async function GET(request) {
+  if (!(await getUserId())) return unauthorized();
   const params = new URL(request.url).searchParams;
   const table = projectTables.find(([label]) => label === params.get('table'));
   const page = Number(params.get('page') || 1);

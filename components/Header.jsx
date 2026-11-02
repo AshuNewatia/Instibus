@@ -1,7 +1,15 @@
 'use client';
-import { Bus, CalendarDays, Database, Route, Ticket, UserCircle } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { Bus, CalendarDays, Database, LogOut, Route, Ticket, UserCircle } from 'lucide-react';
 
 export default function Header({ activeTab, setActiveTab, user, onOpenAllSchedules }) {
+  const router = useRouter();
+  const signOut = async () => {
+    await fetch('/api/auth/logout', { method: 'POST' });
+    router.replace('/login');
+    router.refresh();
+  };
+
   const navItems = [
     { id: 'book', label: 'Book Trip', icon: Route },
     { id: 'dashboard', label: 'My Bookings', icon: Ticket },
@@ -48,8 +56,16 @@ export default function Header({ activeTab, setActiveTab, user, onOpenAllSchedul
           </button>
           <div className="flex items-center gap-1.5 rounded-lg border border-yellow-100 bg-yellow-50 px-3 py-1.5 text-sm font-bold text-slate-700">
             <UserCircle className="h-4 w-4 text-yellow-600" />
-            <span>{user?.user_name || 'Demo passenger'}</span>
+            <span>{user?.user_name || 'Passenger'}</span>
           </div>
+          <button
+            onClick={signOut}
+            title="Sign out"
+            className="flex items-center gap-1.5 rounded-lg px-2 py-2 text-sm font-semibold text-slate-600 transition hover:bg-yellow-50 hover:text-yellow-700"
+          >
+            <LogOut className="h-4 w-4" />
+            <span className="hidden sm:inline">Sign out</span>
+          </button>
         </div>
       </div>
     </header>

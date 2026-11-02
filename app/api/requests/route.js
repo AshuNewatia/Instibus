@@ -1,12 +1,15 @@
 import pool from '../../../lib/db';
-import { demoUserId } from '../../../lib/demo';
+import { getUserId, unauthorized } from '../../../lib/session';
 
 export async function GET() {
+  const userId = await getUserId();
+  if (!userId) return unauthorized();
+
   try {
     const { rows } = await pool.query(
       `SELECT request_id, req_location, total_req, status, trip_id,
               to_char(date_and_time, 'DD Mon YYYY HH24:MI') AS requested_time
-       FROM public.request WHERE user_id = $1 ORDER BY request_id DESC`, [demoUserId]);
+       FROM public.request WHERE user_id = $1 ORDER BY request_id DESC`, [userId]);
     return Response.json(rows);
   } catch (error) {
     console.error('Request lookup', error);
@@ -15,6 +18,9 @@ export async function GET() {
 }
 
 export async function POST(request) {
+  const userId = await getUserId();
+  if (!userId) return unauthorized();
+
   const data = await request.json().catch(() => null);
   if (!data || typeof data.req_location !== 'string' || !data.req_location.trim() ||
       data.req_location.trim().length > 100 || !Number.isInteger(data.total_req) || data.total_req < 1 ||
@@ -30,7 +36,7 @@ export async function POST(request) {
       `INSERT INTO public.request (request_id, req_location, total_req, date_and_time, user_id, trip_id)
        SELECT COALESCE(MAX(request_id), 0) + 1, $1, $2, $3, $4, $5 FROM public.request
        RETURNING request_id, status`,
-      [data.req_location.trim(), data.total_req, data.date_and_time, demoUserId, data.trip_id]);
+      [data.req_location.trim(), data.total_req, data.date_and_time, userId, data.trip_id]);
     await client.query('COMMIT');
     return Response.json(row, { status: 201 });
   } catch (error) {

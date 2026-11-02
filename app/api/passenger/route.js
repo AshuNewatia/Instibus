@@ -1,15 +1,18 @@
 import pool from '../../../lib/db';
-import { demoUserId } from '../../../lib/demo';
+import { getUserId, unauthorized } from '../../../lib/session';
 
 export async function GET() {
+  const userId = await getUserId();
+  if (!userId) return unauthorized();
+
   try {
     const { rows } = await pool.query(
-      'SELECT user_id, user_name, roll_no FROM public."User" WHERE user_id = $1', [demoUserId]
+      'SELECT user_id, user_name, roll_no FROM public."User" WHERE user_id = $1', [userId]
     );
-    if (!rows.length) return Response.json({ error: 'Demo passenger missing. Seed the users table or set INSTIBUS_DEMO_USER_ID.' }, { status: 404 });
+    if (!rows.length) return Response.json({ error: 'Your account was not found. Sign out and sign in again.' }, { status: 404 });
     return Response.json(rows[0]);
   } catch (error) {
     console.error('Passenger lookup', error);
-    return Response.json({ error: 'Could not load the demo passenger.' }, { status: 500 });
+    return Response.json({ error: 'Could not load your account.' }, { status: 500 });
   }
 }
