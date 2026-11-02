@@ -9,11 +9,13 @@ const config: Config = {
     extend: {
       colors: {
         brand: {
-          50: "#eff6ff",
-          100: "#dbeafe",
-          500: "#2563eb",
-          600: "#1d4ed8",
-          700: "#1e40af",
+          50: '#fefce8',
+          100: '#fef9c3',
+          400: '#facc15',
+          500: '#eab308', // Primary Yellow
+          600: '#ca8a04', // Hover Yellow
+          700: '#a16207',
+          900: '#713f12',
         },
       },
     },

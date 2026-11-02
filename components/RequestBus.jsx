@@ -1,79 +1,50 @@
 'use client';
 import { useState } from 'react';
-import { MapPin, CalendarClock, Send, Users } from 'lucide-react';
+import { useResource } from '../lib/useResource';
 
-export default function RequestBus({ user }) {
-  const [formData, setFormData] = useState({
-    req_location: '',
-    date_and_time: '',
-    total_req: 1, 
-  });
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    alert(`Request submitted for ${formData.req_location}. If enough students request this, a new Trip Schedule will be created.`);
-  };
-
-  return (
-    <div className="max-w-2xl mx-auto px-4 py-8">
-      <div className="bg-white p-6 rounded-2xl border shadow-sm">
-        <h2 className="text-xl font-bold text-slate-900 mb-2">Crowdsource a New Trip</h2>
-        <p className="text-sm text-slate-500 mb-6">
-          Need a bus at a custom time or location? Submit a request. The admin reviews requests with high demand to assign a Bus.
-        </p>
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Requested Location / Route</label>
-            <div className="relative">
-              <MapPin className="absolute left-3 top-2.5 w-5 h-5 text-slate-400" />
-              <input 
-                type="text" 
-                required
-                className="w-full pl-10 pr-4 py-2.5 text-sm border rounded-xl outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition"
-                placeholder="e.g. Railway Station to Main Campus"
-                onChange={(e) => setFormData({...formData, req_location: e.target.value})}
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Preferred Date & Time</label>
-            <div className="relative">
-              <CalendarClock className="absolute left-3 top-2.5 w-5 h-5 text-slate-400" />
-              <input 
-                type="datetime-local" 
-                required
-                className="w-full pl-10 pr-4 py-2.5 text-sm border rounded-xl outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition text-slate-700"
-                onChange={(e) => setFormData({...formData, date_and_time: e.target.value})}
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Headcount (Total Requiring Seats)</label>
-            <div className="relative">
-              <Users className="absolute left-3 top-2.5 w-5 h-5 text-slate-400" />
-              <input 
-                type="number" 
-                min="1"
-                required
-                className="w-full pl-10 pr-4 py-2.5 text-sm border rounded-xl outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition"
-                value={formData.total_req}
-                onChange={(e) => setFormData({...formData, total_req: parseInt(e.target.value)})}
-              />
-            </div>
-          </div>
-
-          <button 
-            type="submit"
-            className="w-full mt-4 bg-brand-600 text-white py-2.5 rounded-xl text-sm font-semibold flex items-center justify-center space-x-2 hover:bg-brand-700 transition"
-          >
-            <Send className="w-4 h-4" />
-            <span>Submit Request</span>
-          </button>
-        </form>
-      </div>
-    </div>
-  );
+export default function RequestBus({ schedules, user, schedulesError }) {
+  const [revision, setRevision] = useState(0);
+  const [message, setMessage] = useState('');
+  const [busy, setBusy] = useState(false);
+  const history = useResource('/api/requests', revision);
+  async function submit(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const fields = Object.fromEntries(new FormData(form));
+    setBusy(true);
+    setMessage('');
+    try {
+      const response = await fetch('/api/requests', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...fields, trip_id: Number(fields.trip_id), total_req: Number(fields.total_req) }) });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error);
+      setMessage('Request #' + data.request_id + ' submitted for review.');
+      form.reset();
+      setRevision(n => n + 1);
+    } catch (error) { setMessage(error.message); }
+    finally { setBusy(false); }
+  }
+  const field = 'mt-1 block w-full rounded-lg border border-slate-300 bg-white p-2';
+  return <section className="mx-auto max-w-3xl p-6 md:py-10">
+    <h1 className="text-3xl font-black">Trip requests</h1>
+    <p className="mt-1 text-slate-600">Request another departure or pickup for a scheduled trip.</p>
+    <form onSubmit={submit} className="my-5 grid gap-3 rounded-2xl border border-yellow-200 bg-white p-5">
+      <label>Related trip<select required name="trip_id" defaultValue="" className={field}>
+        <option value="">Choose a trip</option>{schedules.map(s => <option value={s.id} key={s.id}>{s.day_of_week} {s.departure_time.slice(0,5)} · {s.route_from} → {s.route_to}</option>)}
+      </select></label>
+      <label>Requested pickup location<input name="req_location" required maxLength={100} className={field} /></label>
+      <label>Preferred date and time<input type="datetime-local" name="date_and_time" required className={field} /></label>
+      <label>Number of passengers<input type="number" min="1" step="1" defaultValue="1" name="total_req" required className={field} /></label>
+      {schedulesError && <p role="alert">{schedulesError}</p>}
+      <button disabled={busy || !user || !schedules.length} className="rounded-lg bg-yellow-400 py-2 font-semibold disabled:opacity-40">{busy ? 'Submitting…' : 'Submit request'}</button>
+      {message && <p role="status">{message}</p>}
+    </form>
+    <h2 className="text-xl font-bold">My requests</h2>
+    {history.loading && <p>Loading requests…</p>}
+    {history.error && <p role="alert">{history.error}</p>}
+    {history.data?.length === 0 && <p className="mt-2">No requests for this passenger yet.</p>}
+    {history.data?.map(r => <article key={r.request_id} className="mt-3 rounded-xl border bg-white p-4">
+      <strong>{r.req_location} · {r.status}</strong><p>Trip {r.trip_id} · {r.requested_time} · {r.total_req} passengers</p>
+    </article>)}
+  </section>;
 }

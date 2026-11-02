@@ -1,36 +1,21 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# InstiBus Transit
 
-## Getting Started
+A local Next.js and PostgreSQL demo of the IIT Indore campus timetable. Start in the folder containing package.json. Use Node.js 22.13 or later and npm.
 
-First, run the development server:
+## Run on Windows
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+1. Start your PostgreSQL service. Use your existing instibus database with the nine public tables, transit.bookings and transit.payments. For a fresh database only, run database/fresh-demo.sql in its query tab to create all 11 tables and the sample data.
+2. Copy .env.example to .env.local beside package.json. Fill in your local PostgreSQL password and check the host, port, role and database name. An existing DATABASE_URL takes precedence over these settings.
+3. Run npm install, then npm run dev. Visit http://localhost:3000.
+4. Open Project Data and select Trips. The sample data has 12 trips. The Monday morning shuttle should also appear on the weekly timetable.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Screens
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- Book Trip shows Monday through Saturday, route searches, drivers and ordered stops. Open Weekly Schedule to see the complete timetable while a search is active.
+- My Bookings shows one ticket per reserved seat and its recorded payment, if any. New reservations are unpaid. Confirming one writes to transit.bookings and updates the trip in one transaction.
+- Trip Requests lets the demo passenger submit requests for a scheduled trip and view their status.
+- Project Data shows all 11 tables, including waitlist and other passengers' sample records, with 25 records per page.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+This is a local demonstration with a shared demo passenger and a data browser. Use sample records. INSTIBUS_DEMO_USER_ID selects the existing passenger used by bookings and requests. It defaults to 101 (Aarav Patel). For example, 102 has a seeded trip request. Restart the app after changing the environment.
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The PDF's check on available_seats requires a positive number. On that schema, reserving the last seat is rejected and the transaction rolls back. The app reads the database's actual constraint; it does not require a migration. Payments shown here are database records, and the app does not process charges.

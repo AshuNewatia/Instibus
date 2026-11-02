@@ -1,65 +1,65 @@
-import { NextResponse } from 'next/server';
 import pool from '../../../lib/db';
+import { demoUserId } from '../../../lib/demo';
+
+export async function GET() {
+  try {
+    const { rows } = await pool.query(
+      `SELECT b.booking_id, r.origin, r.destination, t.day_of_week,
+              t.dept_time, r.fare, p.amount AS paid
+       FROM transit.bookings b
+       JOIN public.trip_schedule t ON t.trip_id = b.trip_id
+       JOIN public.route r ON r.route_id = t.route_id
+       LEFT JOIN transit.payments p ON p.booking_id = b.booking_id
+       WHERE b.user_id = $1 ORDER BY b.booked_at DESC, b.booking_id DESC`, [demoUserId]);
+    return Response.json(rows);
+  } catch (error) {
+    console.error('Booking lookup', error);
+    return Response.json({ error: 'Could not load bookings. Check the transit schema.' }, { status: 500 });
+  }
+}
 
 export async function POST(request) {
-  const client = await pool.connect();
+  const { schedule_id, seat_count } = await request.json().catch(() => ({})) || {};
+  if (!Number.isInteger(schedule_id) || !Number.isInteger(seat_count) || seat_count < 1 || seat_count > 5)
+    return Response.json({ error: 'Choose a trip and 1 to 5 seats.' }, { status: 400 });
+
+  let client;
   try {
-    const body = await request.json();
-    const { schedule_id, passenger_name, passenger_email, passenger_id, seat_count } = body;
-
-    if (!schedule_id || !passenger_name || !passenger_email || !passenger_id) {
-      return NextResponse.json({ error: 'Missing required booking fields' }, { status: 400 });
-    }
-
-    const seats = parseInt(seat_count || 1, 10);
-
-    // Run within a transaction with row-level locking to avoid race conditions
+    client = await pool.connect();
     await client.query('BEGIN');
-
-    const scheduleRes = await client.query(
-      `SELECT * FROM schedules WHERE id = $1 FOR UPDATE`,
-      [schedule_id]
-    );
-
-    if (scheduleRes.rows.length === 0) {
+    const { rows: [user] } = await client.query(
+      'SELECT user_name, roll_no FROM public."User" WHERE user_id = $1', [demoUserId]);
+    const { rows: [trip] } = await client.query(
+      `SELECT t.available_seats, t.dept_time AS departure_time, b.bus_no AS bus_number,
+              r.origin AS route_from, r.destination AS route_to
+       FROM public.trip_schedule t JOIN public.bus b USING (bus_id)
+       JOIN public.route r USING (route_id) WHERE t.trip_id = $1 FOR UPDATE OF t`, [schedule_id]);
+    if (!user || !trip || trip.available_seats < seat_count) {
       await client.query('ROLLBACK');
-      return NextResponse.json({ error: 'Schedule not found' }, { status: 404 });
+      const message = !user ? 'Demo passenger missing.' : !trip ? 'Trip missing.' : 'There are too few seats left.';
+      return Response.json({ error: message }, { status: !user || !trip ? 404 : 409 });
     }
+    await client.query('UPDATE public.trip_schedule SET available_seats = available_seats - $1 WHERE trip_id = $2', [seat_count, schedule_id]);
 
-    const schedule = scheduleRes.rows[0];
-    if (schedule.available_seats < seats) {
-      await client.query('ROLLBACK');
-      return NextResponse.json({ error: 'Not enough seats available' }, { status: 400 });
-    }
-
-    // Deduct available seats
-    await client.query(
-      `UPDATE schedules SET available_seats = available_seats - $1 WHERE id = $2`,
-      [seats, schedule_id]
-    );
-
-    const bookingCode = `IB-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
-    const totalFare = Number(schedule.fare) * seats;
-
-    // Create booking record
-    const bookingRes = await client.query(
-      `INSERT INTO bookings (schedule_id, passenger_name, passenger_email, passenger_id, seat_count, total_fare, booking_code)
-       VALUES ($1, $2, $3, $4, $5, $6, $7)
-       RETURNING *`,
-      [schedule_id, passenger_name, passenger_email, passenger_id, seats, totalFare, bookingCode]
-    );
-
+    // The supplied schema uses integer keys without defaults. Serialize allocation
+    // with other writers and create one booking per seat.
+    await client.query('LOCK TABLE transit.bookings IN SHARE ROW EXCLUSIVE MODE');
+    const { rows: seats } = await client.query(
+      `INSERT INTO transit.bookings (booking_id, user_id, trip_id)
+       SELECT base.last_id + n, $1, $2
+       FROM (SELECT COALESCE(MAX(booking_id), 0) AS last_id FROM transit.bookings) base
+       CROSS JOIN generate_series(1, $3::int) AS n RETURNING booking_id`, [demoUserId, schedule_id, seat_count]);
     await client.query('COMMIT');
-
-    return NextResponse.json({
-      booking: bookingRes.rows[0],
-      schedule,
-    }, { status: 201 });
+    return Response.json({ schedule: trip, booking: {
+      booking_code: seats.map(row => 'IB-' + row.booking_id).join(', '),
+      passenger_name: user.user_name, passenger_id: user.roll_no, seat_count
+    } }, { status: 201 });
   } catch (error) {
-    await client.query('ROLLBACK');
-    console.error('Booking error:', error);
-    return NextResponse.json({ error: 'Failed to complete booking' }, { status: 500 });
+    if (client) await client.query('ROLLBACK');
+    console.error('Booking failed', error);
+    const limit = error.code === '23514';
+    return Response.json({ error: limit ? 'This database requires at least one seat to remain. Choose fewer seats or another trip.' : 'Could not save the booking.' }, { status: limit ? 409 : 500 });
   } finally {
-    client.release();
+    client?.release();
   }
 }
