@@ -1,5 +1,6 @@
 import pool from '../../../lib/db';
 import { getUserId, unauthorized } from '../../../lib/session';
+import { findAdmin } from '../../../lib/admin/auth';
 
 export async function GET() {
   const userId = await getUserId();
@@ -26,7 +27,7 @@ export async function GET() {
       );
     }
 
-    return Response.json(rows[0]);
+    return Response.json({ ...rows[0], is_admin: Boolean(await findAdmin(userId)) }, { headers: { 'Cache-Control': 'no-store' } });
   } catch (error) {
     console.error('Passenger lookup', error);
 

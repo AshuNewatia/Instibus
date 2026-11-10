@@ -7,7 +7,7 @@ A local Next.js and PostgreSQL demo of the IIT Indore campus timetable. Start in
 1. Start your PostgreSQL service. Use your existing instibus database with the nine public tables, transit.bookings and transit.payments. For a fresh database only, run database/fresh-demo.sql in its query tab to create all 11 tables and the sample data.
 2. Copy .env.example to .env.local beside package.json. Fill in your local PostgreSQL password and check the host, port, role and database name. An existing DATABASE_URL takes precedence over these settings. Also fill in the Google sign-in values described below.
 3. Run npm install, then npm run dev. Visit http://localhost:3000.
-4. Open Project Data and select Trips. The sample data has 12 trips. The Monday morning shuttle should also appear on the weekly timetable.
+4. Open Book Trip. The sample data has 12 trips, including a Monday morning shuttle on the weekly timetable.
 
 ## Google sign-in
 
@@ -25,8 +25,7 @@ Only emails ending in ALLOWED_EMAIL_DOMAIN (default iiti.ac.in) can sign in. A p
 - Book Trip shows Monday through Saturday, route searches, drivers and ordered stops. Open Weekly Schedule to see the complete timetable while a search is active.
 - My Bookings shows one ticket per reserved seat and its recorded payment, if any. New reservations are unpaid. Confirming one writes to transit.bookings and updates the trip in one transaction.
 - Trip Requests lets the demo passenger submit requests for a scheduled trip and view their status.
-- Project Data shows all 11 tables, including waitlist and other passengers' sample records, with 25 records per page.
 
-This is a local demonstration with a data browser. Use sample records. Bookings and requests belong to whoever is signed in; INSTIBUS_DEMO_USER_ID is no longer used.
+This is a local demonstration. Raw database browsing is not available to passengers; the records screen and its generic API have been removed. The protected admin portal is at `/admin`; see [admin setup and file roles](docs/admin.md) before granting an account access. Use sample records. Bookings and requests belong to whoever is signed in; INSTIBUS_DEMO_USER_ID is no longer used.
 
 The PDF's check on available_seats requires a positive number. On that schema, reserving the last seat is rejected and the transaction rolls back. The app reads the database's actual constraint; it does not require a migration. Payments shown here are database records, and the app does not process charges.
