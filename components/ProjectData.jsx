@@ -13,16 +13,16 @@ export default function ProjectData() {
       <p className="mb-5 text-slate-600">Browse the 11 PostgreSQL tables in this local demo.</p>
       <div className="mb-4 flex flex-wrap gap-2">
         {projectTables.map(([name]) => <button key={name} aria-pressed={label === name}
-          className={'rounded-lg border px-3 py-2 text-sm font-semibold ' + (label === name ? 'bg-yellow-400' : 'bg-white')}
+          className={'rounded-lg border px-3 py-2 text-sm font-semibold ' + (label === name ? 'bg-teal-400' : 'bg-white')}
           onClick={() => { setLabel(name); setPage(1); }}>{name}</button>)}
       </div>
-      <div className="rounded-2xl border border-yellow-200 bg-white p-4">
+      <div className="rounded-2xl border border-teal-200 bg-white p-4">
         <h2 className="mb-3 text-lg font-bold">{projectTables.find(([name]) => name === label)[1]}</h2>
         {loading && <p>Loading records…</p>}
         {error && <p role="alert">{error}</p>}
         {data && <>
           <div className="overflow-x-auto"><table className="w-full border-collapse text-left text-sm">
-            <thead className="bg-yellow-50"><tr>{data.columns.map(col => <th key={col} className="p-3">{col}</th>)}</tr></thead>
+            <thead className="bg-teal-50"><tr>{data.columns.map(col => <th key={col} className="p-3">{col}</th>)}</tr></thead>
             <tbody>{data.rows.map((row, index) => <tr key={index} className="border-t">
               {data.columns.map(col => <td key={col} className="whitespace-nowrap p-3">{String(row[col] ?? '—')}</td>)}
             </tr>)}</tbody>

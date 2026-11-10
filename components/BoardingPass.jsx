@@ -23,7 +23,7 @@ export default function BoardingPass({ bookingData, onClose }) {
         <div className="mt-6 border-t-2 border-dashed border-slate-200 pt-4 space-y-3">
           <div className="flex justify-between text-xs">
             <span className="text-slate-500">Booking Ref</span>
-            <span className="font-mono font-bold text-yellow-700">{booking.booking_code}</span>
+            <span className="font-mono font-bold text-teal-700">{booking.booking_code}</span>
           </div>
           <div className="flex justify-between text-xs">
             <span className="text-slate-500">Passenger</span>

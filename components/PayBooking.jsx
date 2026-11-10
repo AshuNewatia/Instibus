@@ -56,7 +56,7 @@ export default function PayBooking({ booking, onPaid }) {
     } catch (error) { setMessage(error.message); setBusy(false); }
   }
   return <div className="mt-3">
-    <button type="button" disabled={busy} onClick={pay} className="rounded-lg bg-yellow-400 px-4 py-2 text-sm font-bold disabled:opacity-50">
+    <button type="button" disabled={busy} onClick={pay} className="rounded-lg bg-teal-400 px-4 py-2 text-sm font-bold disabled:opacity-50">
       {busy ? 'Processing…' : 'Pay fare · Test mode'}
     </button>
     {message && <p role="status" className="mt-2 text-sm">{message}</p>}

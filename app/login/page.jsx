@@ -1,6 +1,14 @@
-import { Bus, Clock, MapPin, ShieldCheck, Ticket } from 'lucide-react';
+import {
+  ArrowRight,
+  Bus,
+  CalendarDays,
+  ShieldCheck,
+  Ticket,
+} from 'lucide-react';
 
-export const metadata = { title: 'Sign in | InstiBus Transit' };
+export const metadata = {
+  title: 'Sign in | InstiBus Transit',
+};
 
 const ERRORS = {
   denied: 'Sign-in was cancelled. Try again whenever you are ready.',
@@ -13,11 +21,27 @@ const ERRORS = {
 
 function GoogleLogo() {
   return (
-    <svg viewBox="0 0 48 48" className="h-5 w-5" aria-hidden="true">
-      <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z" />
-      <path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z" />
-      <path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6l7.9-6.1z" />
-      <path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.9 2.3-8.4 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z" />
+    <svg
+      viewBox="0 0 48 48"
+      className="h-5 w-5"
+      aria-hidden="true"
+    >
+      <path
+        fill="#EA4335"
+        d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"
+      />
+      <path
+        fill="#4285F4"
+        d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6l7.9-6.1z"
+      />
+      <path
+        fill="#34A853"
+        d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.9 2.3-8.4 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"
+      />
     </svg>
   );
 }
@@ -27,95 +51,132 @@ export default async function LoginPage({ searchParams }) {
   const message = ERRORS[error];
 
   return (
-    <main className="grid min-h-screen bg-[#fffdf5] lg:grid-cols-2">
-      {/* Brand panel */}
-      <section className="relative hidden overflow-hidden border-r border-yellow-200 bg-gradient-to-br from-yellow-300 via-yellow-200 to-yellow-50 p-12 lg:flex lg:flex-col lg:justify-between">
-        <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-yellow-400/40 blur-2xl" />
-        <div className="absolute -bottom-32 -left-16 h-80 w-80 rounded-full bg-white/60 blur-2xl" />
+    <main className="min-h-screen bg-slate-50 text-slate-900">
+      {/* Top strip */}
+      <div className="flex justify-between bg-[#99f6e4] px-4 py-1.5 text-[10px] font-bold tracking-wider sm:px-6 sm:text-xs">
+        <span>CAMPUS TRANSIT &amp; LOGISTICS SERVICES</span>
 
-        <div className="relative flex items-center gap-2.5">
-          <div className="rounded-xl bg-slate-950 p-2 text-yellow-300 shadow-sm">
-            <Bus className="h-5 w-5" />
-          </div>
-          <span className="text-xl font-black tracking-tight text-slate-950">
-            InstiBus <span className="text-yellow-800">Transit</span>
+        <span className="hidden sm:inline">
+          IIT INDORE STUDENT PORTAL
+        </span>
+      </div>
+
+      {/* Header */}
+      <header className="border-b border-slate-200 bg-white">
+        <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-4 sm:px-6">
+          <span className="rounded-lg bg-[#99f6e4] p-2.5">
+            <Bus className="h-6 w-6" />
           </span>
-        </div>
 
-        <div className="relative max-w-md">
-          <h1 className="text-4xl font-black leading-tight tracking-tight text-slate-950 xl:text-5xl">
-            Your campus,<br />on schedule.
-          </h1>
-          <p className="mt-4 text-base leading-7 text-slate-800">
-            Check the weekly shuttle timetable, reserve a seat, and keep your boarding pass in one place.
+          <div>
+            <p className="text-lg font-extrabold leading-tight tracking-tight">
+              INSTIBUS TRANSIT
+            </p>
+
+            <p className="text-[10px] font-medium uppercase tracking-wide text-slate-500">
+              IIT Indore campus transport
+            </p>
+          </div>
+        </div>
+      </header>
+
+      <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-12 sm:px-6 lg:min-h-[calc(100vh-110px)] lg:grid-cols-2 lg:gap-20 lg:py-16">
+        {/* Introduction */}
+        <section>
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-teal-700">
+            Your campus, connected
           </p>
 
-          <ul className="mt-8 space-y-3 text-sm font-semibold text-slate-900">
-            {[
-              [Clock, 'Monday to Saturday timetable'],
-              [Ticket, 'Reserve seats in a few clicks'],
-              [MapPin, 'Every stop, in order'],
-            ].map(([Icon, text]) => (
-              <li key={text} className="flex items-center gap-3">
-                <span className="rounded-lg bg-white/70 p-2 text-yellow-800 shadow-sm"><Icon className="h-4 w-4" /></span>
-                {text}
-              </li>
-            ))}
-          </ul>
-        </div>
+          <h1 className="mt-4 max-w-lg text-4xl font-black leading-tight tracking-tight sm:text-5xl">
+            Your next ride starts here.
+          </h1>
 
-        {/* Decorative route line */}
-        <div className="relative flex items-center gap-2" aria-hidden="true">
-          <span className="h-3 w-3 rounded-full border-2 border-slate-950 bg-white" />
-          <span className="h-0.5 flex-1 border-t-2 border-dashed border-slate-950/50" />
-          <span className="rounded-full bg-slate-950 p-2 text-yellow-300"><Bus className="h-4 w-4" /></span>
-          <span className="h-0.5 flex-1 border-t-2 border-dashed border-slate-950/50" />
-          <span className="h-3 w-3 rounded-full bg-slate-950" />
-        </div>
-      </section>
+          <p className="mt-4 max-w-lg text-base leading-7 text-slate-600">
+            Find campus routes, reserve your seat, and keep track of your
+            journeys in one place.
+          </p>
 
-      {/* Sign-in panel */}
-      <section className="flex items-center justify-center px-4 py-12">
-        <div className="w-full max-w-md">
-          <div className="mb-8 flex items-center justify-center gap-2.5 lg:hidden">
-            <div className="rounded-xl bg-yellow-400 p-2 text-slate-950 shadow-sm"><Bus className="h-5 w-5" /></div>
-            <span className="text-xl font-black tracking-tight text-slate-950">
-              InstiBus <span className="text-yellow-600">Transit</span>
+          <div className="mt-8 grid gap-3 sm:grid-cols-2">
+            <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+              <CalendarDays className="h-5 w-5 text-teal-700" />
+
+              <p className="mt-3 text-sm font-bold">
+                Weekly schedules
+              </p>
+
+              <p className="mt-1 text-xs leading-5 text-slate-500">
+                Find a departure that works for you.
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+              <Ticket className="h-5 w-5 text-teal-700" />
+
+              <p className="mt-3 text-sm font-bold">
+                Your bookings
+              </p>
+
+              <p className="mt-1 text-xs leading-5 text-slate-500">
+                Access your reserved seats in one place.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* Sign-in card */}
+        <section
+          aria-labelledby="sign-in-title"
+          className="w-full max-w-md justify-self-center rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-9"
+        >
+          <span className="inline-flex rounded-full border border-teal-200 bg-teal-50 px-3 py-1 text-xs font-bold text-teal-800">
+            Student portal
+          </span>
+
+          <h2
+            id="sign-in-title"
+            className="mt-5 text-3xl font-black tracking-tight"
+          >
+            Welcome back
+          </h2>
+
+          <p className="mt-2 text-sm leading-6 text-slate-600">
+            Sign in with your institute Google account to access InstiBus.
+          </p>
+
+          {message && (
+            <p
+              role="alert"
+              className="mt-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800"
+            >
+              {message}
+            </p>
+          )}
+
+          <a
+            href="/api/auth/google"
+            className="mt-8 flex w-full items-center justify-center gap-3 rounded-xl border border-slate-300 bg-white px-5 py-3.5 text-sm font-bold text-slate-900 shadow-sm transition hover:border-teal-400 hover:bg-teal-50 focus:outline-none focus-visible:ring-4 focus-visible:ring-teal-200"
+          >
+            <GoogleLogo />
+
+            Continue with Google
+
+            <ArrowRight className="h-4 w-4 text-slate-400" />
+          </a>
+
+          <div className="mt-6 flex items-start gap-3 rounded-xl bg-slate-50 p-4 text-xs leading-5 text-slate-600">
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-teal-700" />
+
+            <span>
+              Only <strong>@iiti.ac.in</strong> accounts can sign in.
+              We read your name and email, nothing else.
             </span>
           </div>
 
-          <div className="rounded-3xl border border-yellow-200 bg-white p-8 shadow-lg shadow-yellow-100/60 sm:p-10">
-            <div className="mb-3 inline-flex rounded-full bg-yellow-400 px-3 py-1 text-xs font-black uppercase tracking-wider text-slate-950">
-              Student portal
-            </div>
-            <h2 className="text-3xl font-black tracking-tight text-slate-950">Welcome back</h2>
-            <p className="mt-2 text-sm leading-6 text-slate-600">
-              Sign in with your institute Google account to book trips and view your tickets.
-            </p>
-
-            {message && (
-              <p role="alert" className="mt-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800">
-                {message}
-              </p>
-            )}
-
-            <a
-              href="/api/auth/google"
-              className="mt-8 flex w-full items-center justify-center gap-3 rounded-xl border border-slate-300 bg-white px-5 py-3.5 text-sm font-bold text-slate-900 shadow-sm transition hover:border-yellow-400 hover:bg-yellow-50 hover:shadow focus:outline-none focus-visible:ring-4 focus-visible:ring-yellow-200"
-            >
-              <GoogleLogo />
-              Continue with Google
-            </a>
-
-            <div className="mt-6 flex items-start gap-2.5 rounded-xl bg-yellow-50 px-4 py-3 text-xs leading-5 text-slate-700">
-              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-yellow-700" />
-              <span>Only <strong>@iiti.ac.in</strong> accounts can sign in. We read your name and email, nothing else.</span>
-            </div>
-          </div>
-
-          <p className="mt-6 text-center text-xs text-slate-500">IIT Indore campus shuttle service</p>
-        </div>
-      </section>
+          <p className="mt-6 text-center text-xs text-slate-400">
+            IIT Indore campus shuttle service
+          </p>
+        </section>
+      </div>
     </main>
   );
 }

@@ -29,7 +29,7 @@ export default function ScheduleList({ schedules = [], loading, onSelectBus }) {
           >
             <div className="space-y-2">
               <div className="flex items-center space-x-2">
-                <span className="bg-yellow-100 text-yellow-600 text-xs font-semibold px-2 py-0.5 rounded">
+                <span className="bg-teal-100 text-teal-600 text-xs font-semibold px-2 py-0.5 rounded">
                   {bus.bus_number}
                 </span>
                 <span className="text-xs text-slate-500 flex items-center">
@@ -60,7 +60,7 @@ export default function ScheduleList({ schedules = [], loading, onSelectBus }) {
                 onClick={() => onSelectBus(bus)}
                 className={`mt-2 px-4 py-2 rounded-lg text-sm font-semibold transition ${
                   bus.available_seats > 0
-                    ? 'bg-yellow-400 text-white hover:bg-yellow-600'
+                    ? 'bg-teal-400 text-white hover:bg-teal-600'
                     : 'bg-slate-200 text-slate-400 cursor-not-allowed'
                 }`}
               >
