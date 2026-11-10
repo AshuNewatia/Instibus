@@ -12,6 +12,7 @@ import BoardingPass from '@/components/BoardingPass';
 import AllSchedulesModal from '@/components/AllSchedulesModal';
 import ProjectData from '@/components/ProjectData';
 import Profile from '@/components/Profile';
+import Developers from '@/components/Developers';
 
 import { useResource } from '@/lib/useResource';
 
@@ -130,7 +131,12 @@ export default function Home() {
             onNavigate={setTab}
           />
         )}
+
+        
       </main>
+
+
+      <Developers />
 
       {/* All schedules modal */}
       <AllSchedulesModal
