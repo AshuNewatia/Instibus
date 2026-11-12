@@ -1,1 +1,33 @@
 -- Placeholder: payment gateway schema and migrations will be added in the future. last code is same as fresh-demo.sql
+BEGIN;
+
+-- Store Razorpay order details for each booking
+ALTER TABLE transit.bookings
+ADD COLUMN IF NOT EXISTS razorpay_order_id TEXT;
+
+ALTER TABLE transit.bookings
+ADD COLUMN IF NOT EXISTS checkout_amount_paise INTEGER;
+
+-- Store the Razorpay payment ID
+ALTER TABLE transit.payments
+ADD COLUMN IF NOT EXISTS razorpay_payment_id TEXT;
+
+-- Allow fares with decimal values
+ALTER TABLE transit.payments
+ALTER COLUMN amount TYPE NUMERIC(12, 2);
+
+-- Prevent the same Razorpay order from being used twice
+CREATE UNIQUE INDEX IF NOT EXISTS instibus_unique_razorpay_order
+ON transit.bookings (razorpay_order_id)
+WHERE razorpay_order_id IS NOT NULL;
+
+-- Prevent the same Razorpay payment from being recorded twice
+CREATE UNIQUE INDEX IF NOT EXISTS instibus_unique_razorpay_payment
+ON transit.payments (razorpay_payment_id)
+WHERE razorpay_payment_id IS NOT NULL;
+
+-- Allow only one recorded payment per booking
+CREATE UNIQUE INDEX IF NOT EXISTS instibus_unique_booking_payment
+ON transit.payments (booking_id);
+
+COMMIT;

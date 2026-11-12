@@ -15,7 +15,7 @@ const columnLabels: Record<string, string> = {
   route_id: 'Route ID', trip_id: 'Trip ID', user_id: 'Passenger ID', user_name: 'Passenger', booking_id: 'Booking ID',
   payment_id: 'Payment ID', request_id: 'Request ID', waitlist_id: 'Waitlist ID', dept_time: 'Departure', day_of_week: 'Day',
   available_seats: 'Seats left', req_location: 'Pickup', total_req: 'Passengers', date_and_time: 'Requested time',
-  queue_no: 'Queue', fare: 'Fare (INR)', paid: 'Paid (INR)', amount: 'Amount (INR)', stop_id: 'Stop ID',
+  queue_no: 'Queue', waiting_count: 'Waiting passengers', fare: 'Fare (INR)', paid: 'Paid (INR)', amount: 'Amount (INR)', stop_id: 'Stop ID',
 };
 const display = (value: unknown) => value == null ? '—' : String(value);
 
@@ -82,6 +82,8 @@ export default function AdminPortal({ admin }: { admin: AdminIdentity }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
+  const [activation, setActivation] = useState({ trip_id: '', bus_id: '', d_id: '', dept_time: '' });
+  const [activationOpen, setActivationOpen] = useState(false);
   const summary = useResource<AdminRow>('/api/admin/summary', revision);
   const result = useResource<AdminPageData>('/api/admin/' + resource + '?page=' + page, revision);
   const definition = adminSections[resource];
@@ -100,7 +102,18 @@ export default function AdminPortal({ admin }: { admin: AdminIdentity }) {
     } catch (failure) { setError(failure instanceof Error ? failure.message : 'Could not save the change.'); }
     finally { setBusy(false); }
   }
-  function choose(key: AdminResource) { setResource(key); setPage(1); setMessage(''); setError(''); }
+  async function activate(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault(); setBusy(true); setError(''); setMessage('');
+    try {
+      const response = await fetch('/api/admin/waitlist-activation', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ trip_id: Number(activation.trip_id), bus_id: Number(activation.bus_id), d_id: Number(activation.d_id), dept_time: activation.dept_time }) });
+      const data = await response.json(); if (!response.ok) throw new Error(data.error || 'Activation failed.');
+      setMessage(`Bus activated as trip #${data.trip_id}. ${data.assigned} waiting passengers assigned; ${data.available} seats remain.`);
+      setActivationOpen(false);
+      refresh(value => value + 1);
+    } catch (failure) { setError(failure instanceof Error ? failure.message : 'Activation failed.'); }
+    finally { setBusy(false); }
+  }
+  function choose(key: AdminResource) { setActivationOpen(false); setResource(key); setPage(1); setMessage(''); setError(''); }
   function confirm(body: Record<string, unknown>, text: string) { if (window.confirm(text)) void perform(body); }
 
   return <div className="min-h-screen bg-slate-50 text-slate-900">
@@ -118,10 +131,134 @@ export default function AdminPortal({ admin }: { admin: AdminIdentity }) {
         className={'shrink-0 rounded-xl border px-4 py-2 text-sm font-bold ' + (key === resource ? 'border-teal-700 bg-teal-700 text-white' : 'border-slate-200 bg-white')}>{adminSections[key].label}</button>)}</nav>
       <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:p-6">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-xl font-extrabold">{definition.label}</h2>
-          <p className="mt-1 max-w-2xl text-xs text-slate-500">{resource === 'requests' ? 'Approval records a decision. Create any additional departure separately in Schedules.' : resource === 'waitlist' ? 'Promote the first queued passenger to a reservation when seats are available.' : definition.fields ? 'Create, edit or delete service records. Records in use cannot be deleted.' : 'Read-only records. No charges or refunds can be initiated here.'}</p></div>
+          <p className="mt-1 max-w-2xl text-xs text-slate-500">{resource === 'requests' ? 'Approval records a decision. Create any additional departure separately in Schedules.' : resource === 'waitlist' ? 'See the waiting count for each trip. Activate another bus from the Schedules section; seats are assigned in queue order.' : definition.fields ? 'Create, edit or delete service records. Records in use cannot be deleted.' : 'Read-only records. No charges or refunds can be initiated here.'}</p></div>
           <div className="flex gap-2"><button aria-label="Refresh records" disabled={busy} onClick={() => refresh(value => value + 1)} className="rounded-lg border p-2"><RefreshCw size={18} /></button>
             {definition.fields && <button disabled={busy} onClick={() => { setEditor({ row: null }); setError(''); }} className="flex items-center gap-2 rounded-lg bg-teal-700 px-3 py-2 text-sm font-bold text-white"><Plus size={16} /> Add</button>}</div>
         </div>
+        {resource === 'trips' && activationOpen && (
+  <form
+    onSubmit={activate}
+    className="mb-6 overflow-hidden rounded-2xl border border-teal-200 bg-teal-50"
+  >
+    <div className="border-b border-teal-200 bg-teal-100/70 px-5 py-4">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-teal-700">
+            Additional service
+          </p>
+
+          <h3 className="mt-1 text-lg font-black text-slate-900">
+            Activate an additional bus
+          </h3>
+
+          <p className="mt-1 text-sm text-slate-600">
+            Passengers on the waitlist will be assigned seats in queue order.
+          </p>
+        </div>
+
+        <span className="rounded-full border border-teal-300 bg-white px-3 py-1.5 text-xs font-bold text-teal-800">
+          Original trip #{activation.trip_id}
+        </span>
+      </div>
+    </div>
+
+    <div className="p-5">
+      <div className="mb-5 rounded-xl border border-amber-200 bg-amber-50 p-4">
+        <p className="text-xs font-bold text-amber-900">
+          Before activating
+        </p>
+
+        <p className="mt-1 text-xs leading-5 text-amber-800">
+          Enter an existing bus and driver. Check their availability
+          before activating. The new trip keeps the original route
+          and day.
+        </p>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-3">
+        <label className="block">
+          <span className="text-xs font-bold text-slate-700">
+            Bus ID
+          </span>
+
+          <input
+            required
+            type="number"
+            min="1"
+            value={activation.bus_id}
+            onChange={(event) =>
+              setActivation((current) => ({
+                ...current,
+                bus_id: event.target.value,
+              }))
+            }
+            placeholder="For example: 102"
+            className="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-200"
+          />
+        </label>
+
+        <label className="block">
+          <span className="text-xs font-bold text-slate-700">
+            Driver ID
+          </span>
+
+          <input
+            required
+            type="number"
+            min="1"
+            value={activation.d_id}
+            onChange={(event) =>
+              setActivation((current) => ({
+                ...current,
+                d_id: event.target.value,
+              }))
+            }
+            placeholder="For example: 101"
+            className="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-200"
+          />
+        </label>
+
+        <label className="block">
+          <span className="text-xs font-bold text-slate-700">
+            Departure time
+          </span>
+
+          <input
+            required
+            type="time"
+            value={activation.dept_time}
+            onChange={(event) =>
+              setActivation((current) => ({
+                ...current,
+                dept_time: event.target.value,
+              }))
+            }
+            className="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-teal-500 focus:ring-2 focus:ring-teal-200"
+          />
+        </label>
+      </div>
+
+      <div className="mt-5 flex flex-wrap items-center gap-3">
+        <button
+          type="submit"
+          disabled={busy}
+          className="rounded-xl bg-teal-700 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-teal-800 disabled:opacity-50"
+        >
+          {busy ? 'Activating…' : 'Activate bus and assign seats'}
+        </button>
+
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => setActivationOpen(false)}
+          className="rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
+        >
+          Cancel
+        </button>
+      </div>
+    </div>
+  </form>
+)}
         {message && <p role="status" className="mb-4 rounded-lg bg-green-50 p-3 text-sm text-green-800">{message}</p>}
         {!editor && error && <p role="alert" className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-800">{error}</p>}
         {result.loading && <p className="py-10 text-center text-sm text-slate-500">Loading records…</p>}
@@ -131,6 +268,7 @@ export default function AdminPortal({ admin }: { admin: AdminIdentity }) {
         </tr></thead><tbody>{rows.map((row, index) => <tr key={resource === 'stopOrder' ? String(row.route_id) + ':' + row.sequence_no : String(row[definition.id] ?? index)} className="border-t border-slate-100">
           {columns.map(column => <td key={column} className="whitespace-nowrap p-3">{display(row[column])}</td>)}
           {hasActions && <td className="whitespace-nowrap p-3"><div className="flex gap-3">
+            {resource === 'trips' && <button disabled={busy} className="font-bold text-teal-700" onClick={() => { setActivation({ trip_id: String(row.trip_id), bus_id: '', d_id: '', dept_time: String(row.dept_time || '').slice(0,5) }); setError(''); setMessage(''); setActivationOpen(true); }}>Activate additional bus</button>}
             {resource === 'requests' ? row.status === 'Pending' ? <>
               <button disabled={busy} className="font-bold text-teal-700" onClick={() => confirm({ action: 'approve', id: row.request_id }, 'Approve this request? This will not create a new trip automatically.')}>Approve</button>
               <button disabled={busy} className="text-red-700" onClick={() => confirm({ action: 'reject', id: row.request_id }, 'Reject this request?')}>Reject</button>

@@ -16,6 +16,7 @@ export interface Schedule {
   day_of_week: string;
   departure_time: string;
   available_seats: number;
+  waiting_count: number;
   bus_number: string;
   route_from: string;
   route_to: string;

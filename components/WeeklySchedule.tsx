@@ -1,6 +1,16 @@
 'use client';
 
 import { useState } from 'react';
+
+import {
+  ArrowRight,
+  BusFront,
+  CalendarDays,
+  Clock3,
+  MapPin,
+  Users,
+} from 'lucide-react';
+
 import type { Schedule } from '@/types/transit';
 
 const DAYS = [
@@ -57,137 +67,228 @@ export default function WeeklySchedule({
       id="schedules-section"
       className="mx-auto max-w-7xl scroll-mt-44 px-4 py-12 sm:px-6"
     >
-      <div className="mb-6 flex flex-col gap-5">
+      {/* Heading */}
+      <div className="mb-7 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <h2 className="text-2xl font-black text-white">
-            Weekly Bus Schedules
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-teal-300">
+            Find your ride
+          </p>
+
+          <h2 className="mt-2 text-2xl font-black tracking-tight text-white sm:text-3xl">
+            Weekly bus schedules
           </h2>
 
-          <p className="mt-1 text-sm text-slate-300">
-            Select an available trip to reserve your seat.
+          <p className="mt-2 text-sm text-slate-400">
+            Choose a trip to reserve a seat or join its waitlist.
           </p>
         </div>
 
-        {/* Day filters */}
-        <div
-          className="flex flex-wrap gap-2 rounded-xl border border-slate-700 bg-slate-800 p-2"
-          aria-label="Filter by day"
-        >
-          {['All', ...DAYS].map((item) => (
-            <button
-              key={item}
-              type="button"
-              onClick={() => setDay(item)}
-              aria-pressed={day === item}
-              className={`rounded-lg border px-3.5 py-1.5 text-xs font-bold transition ${
-                day === item
-                  ? 'border-[#99f6e4] bg-[#99f6e4] text-slate-950 shadow-sm'
-                  : 'border-slate-600 bg-slate-800 text-slate-200 hover:border-teal-400'
-              }`}
-            >
-              {item}
-            </button>
-          ))}
-        </div>
+        {!loading && (
+          <div className="inline-flex w-fit items-center gap-2 rounded-full border border-slate-700 bg-slate-800 px-4 py-2 text-xs font-semibold text-slate-300">
+            <BusFront className="h-4 w-4 text-teal-300" />
+
+            {filtered.length}{' '}
+            {filtered.length === 1 ? 'trip' : 'trips'} found
+          </div>
+        )}
       </div>
 
+      {/* Day filter */}
+      <div
+        className="mb-7 flex flex-wrap gap-2 rounded-2xl border border-slate-700/80 bg-slate-800/70 p-2"
+        aria-label="Filter by day"
+      >
+        {['All', ...DAYS].map((item) => (
+          <button
+            key={item}
+            type="button"
+            onClick={() => setDay(item)}
+            aria-pressed={day === item}
+            className={`rounded-xl px-4 py-2 text-xs font-bold transition ${
+              day === item
+                ? 'bg-teal-200 text-slate-950 shadow-sm'
+                : 'text-slate-300 hover:bg-slate-700 hover:text-white'
+            }`}
+          >
+            {item}
+          </button>
+        ))}
+      </div>
+
+      {/* Loading state */}
       {loading ? (
-        <p className="py-12 text-center text-sm text-slate-300">
-          Loading bus schedules…
-        </p>
+        <div className="rounded-2xl border border-slate-700 bg-slate-800 p-12 text-center">
+          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-slate-600 border-t-teal-300" />
+
+          <p className="mt-4 text-sm text-slate-300">
+            Loading bus schedules…
+          </p>
+        </div>
       ) : filtered.length === 0 ? (
-        <div className="rounded-xl border border-slate-700 bg-slate-800 p-10 text-center text-sm text-slate-300">
-          No trips match this selection. Try another day or search.
+        <div className="rounded-2xl border border-dashed border-slate-700 bg-slate-800/70 p-12 text-center">
+          <BusFront className="mx-auto h-9 w-9 text-slate-500" />
+
+          <h3 className="mt-4 font-bold text-white">
+            No trips found
+          </h3>
+
+          <p className="mt-2 text-sm text-slate-400">
+            Try another day or change your route search.
+          </p>
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {filtered.map((bus) => (
-            <article
-              key={bus.id}
-              className="flex flex-col justify-between rounded-2xl border border-slate-700 bg-slate-800 p-5 shadow-sm transition-shadow hover:shadow-md"
-            >
-              <div className="space-y-4">
-                {/* Day and bus number */}
-                <div className="flex items-start justify-between gap-2">
-                  <span className="rounded border border-teal-200 bg-teal-50 px-2.5 py-1 text-[11px] font-bold text-teal-900">
-                    {bus.day_of_week || 'Recurring service'}
-                  </span>
+          {filtered.map((bus) => {
+            const seats = Number(bus.available_seats);
 
-                  <span className="text-xs font-bold text-slate-400">
-                    {bus.bus_number}
-                  </span>
-                </div>
+            const waiting = Number(bus.waiting_count || 0);
 
-                {/* Departure and route */}
-                <div>
-                  <div className="text-2xl font-extrabold text-white">
-                    {bus.departure_time
-                      ? String(bus.departure_time).slice(0, 5)
-                      : '--:--'}
-                  </div>
+            const isFull = seats <= 0;
 
-                  <div className="mt-1 text-sm font-semibold text-slate-200">
-                    {bus.route_from}
+            const isAlmostFull = seats > 0 && seats <= 5;
 
-                    <span className="mx-1 text-teal-500">→</span>
-
-                    {bus.route_to}
-                  </div>
-                </div>
-
-                {/* Seats and fare */}
-                <div className="flex justify-between border-t border-slate-700 pt-3 text-xs">
-                  <div>
-                    <span className="block text-[10px] font-bold uppercase text-slate-400">
-                      Seats available
-                    </span>
-
-                    <span className="text-sm font-black text-white">
-                      {bus.available_seats}
-                    </span>
-                  </div>
-
-                  <div className="text-right">
-                    <span className="block text-[10px] font-bold uppercase text-slate-400">
-                      Fare
-                    </span>
-
-                    <span className="text-sm font-extrabold text-white">
-                      ₹{Number(bus.fare).toLocaleString('en-IN')}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Driver and stops */}
-                <details className="text-xs text-slate-300">
-                  <summary className="cursor-pointer font-semibold">
-                    Driver and stops
-                  </summary>
-
-                  <p className="mt-2">
-                    {bus.driver_name || 'Driver pending'}
-                  </p>
-
-                  <p className="mt-1">
-                    {bus.stops?.length
-                      ? bus.stops.join(' → ')
-                      : 'Stops pending'}
-                  </p>
-                </details>
-              </div>
-
-              <button
-                type="button"
-                disabled={bus.available_seats <= 0}
-                onClick={() => onSelectBus(bus)}
-                className="mt-6 w-full rounded-lg bg-[#99f6e4] py-2.5 text-xs font-bold text-slate-950 shadow-sm transition hover:bg-[#5eead4] disabled:cursor-not-allowed disabled:bg-slate-600 disabled:text-slate-400"
+            return (
+              <article
+                key={bus.id}
+                className="group flex flex-col justify-between overflow-hidden rounded-3xl border border-slate-700/80 bg-slate-800 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-teal-500/50 hover:shadow-xl hover:shadow-slate-950/20"
               >
-                {bus.available_seats > 0
-                  ? 'Book Ticket'
-                  : 'Bus Full'}
-              </button>
-            </article>
-          ))}
+                <div className="p-5 sm:p-6">
+                  {/* Day and bus number */}
+                  <div className="flex items-start justify-between gap-3">
+                    <span className="inline-flex items-center gap-1.5 rounded-lg border border-teal-200/20 bg-teal-200/10 px-3 py-1.5 text-[11px] font-bold text-teal-200">
+                      <CalendarDays className="h-3.5 w-3.5" />
+
+                      {bus.day_of_week || 'Recurring service'}
+                    </span>
+
+                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-400">
+                      <BusFront className="h-4 w-4" />
+
+                      {bus.bus_number}
+                    </span>
+                  </div>
+
+                  {/* Departure time */}
+                  <div className="mt-6">
+                    <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">
+                      <Clock3 className="h-3.5 w-3.5" />
+
+                      Departure
+                    </p>
+
+                    <p className="mt-1 text-3xl font-black tracking-tight text-white">
+                      {bus.departure_time
+                        ? String(bus.departure_time).slice(0, 5)
+                        : '--:--'}
+                    </p>
+                  </div>
+
+                  {/* Route */}
+                  <div className="mt-4 flex items-center gap-2 text-sm font-bold text-slate-200">
+                    <span>{bus.route_from}</span>
+
+                    <ArrowRight className="h-4 w-4 shrink-0 text-teal-400" />
+
+                    <span>{bus.route_to}</span>
+                  </div>
+
+                  {/* Seats and fare */}
+                  <div className="mt-6 grid grid-cols-2 gap-4 border-t border-slate-700 pt-5">
+                    <div>
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                        Availability
+                      </p>
+
+                      <div className="mt-2">
+                        {isFull ? (
+                          <span className="inline-flex rounded-full bg-rose-400/10 px-2.5 py-1 text-xs font-bold text-rose-300">
+                            Bus full
+                          </span>
+                        ) : (
+                          <span
+                            className={`inline-flex rounded-full px-2.5 py-1 text-xs font-bold ${
+                              isAlmostFull
+                                ? 'bg-amber-400/10 text-amber-300'
+                                : 'bg-teal-400/10 text-teal-300'
+                            }`}
+                          >
+                            {seats}{' '}
+                            {seats === 1 ? 'seat' : 'seats'} left
+                          </span>
+                        )}
+                      </div>
+
+                      {waiting > 0 && (
+                        <p className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-amber-300">
+                          <Users className="h-3.5 w-3.5" />
+
+                          {waiting} waiting
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="text-right">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                        Fare
+                      </p>
+
+                      <p className="mt-1 text-xl font-black text-white">
+                        ₹{Number(bus.fare).toLocaleString('en-IN')}
+                      </p>
+
+                      <p className="text-[11px] text-slate-400">
+                        per seat
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Driver and stops */}
+                  <details className="mt-5 rounded-xl border border-slate-700 bg-slate-900/40 text-xs text-slate-300">
+                    <summary className="cursor-pointer px-3 py-2.5 font-semibold transition hover:text-teal-200">
+                      Driver and stops
+                    </summary>
+
+                    <div className="space-y-2 border-t border-slate-700 px-3 py-3">
+                      <p>
+                        <span className="text-slate-500">
+                          Driver:
+                        </span>{' '}
+
+                        {bus.driver_name || 'Driver pending'}
+                      </p>
+
+                      <p className="flex items-start gap-1.5">
+                        <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-teal-400" />
+
+                        <span>
+                          {bus.stops?.length
+                            ? bus.stops.join(' → ')
+                            : 'Stops pending'}
+                        </span>
+                      </p>
+                    </div>
+                  </details>
+                </div>
+
+                {/* Button */}
+                <div className="px-5 pb-5 sm:px-6 sm:pb-6">
+                  <button
+                    type="button"
+                    onClick={() => onSelectBus(bus)}
+                    className={`flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold transition ${
+                      isFull
+                        ? 'border border-amber-300/40 bg-amber-300/10 text-amber-200 hover:bg-amber-300/20'
+                        : 'bg-teal-200 text-slate-950 hover:bg-teal-300'
+                    }`}
+                  >
+                    {isFull ? 'Join waitlist' : 'Book ticket'}
+
+                    <ArrowRight className="h-4 w-4" />
+                  </button>
+                </div>
+              </article>
+            );
+          })}
         </div>
       )}
     </section>

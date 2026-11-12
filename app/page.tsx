@@ -154,6 +154,7 @@ export default function Home() {
           bus={selected}
           user={passenger.data}
           onClose={() => select(null)}
+          onWaitlisted={() => { select(null); setTab('dashboard'); refresh(value => value + 1); }}
           onSuccess={(ticket) => {
             select(null);
             setPass(ticket);
