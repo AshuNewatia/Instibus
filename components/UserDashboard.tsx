@@ -22,6 +22,7 @@ import type {
 } from '@/types/transit';
 
 interface WaitlistEntry {
+  travel_date: string | null;
   waitlist_id: number;
   queue_no: number;
   origin: string;
@@ -199,7 +200,7 @@ export default function UserDashboard({
                   <p className="mt-2 flex items-center gap-2 text-sm text-slate-400">
                     <CalendarDays className="h-4 w-4" />
 
-                    {entry.day_of_week}
+                    {entry.travel_date || 'Legacy booking: date unavailable'} · {entry.day_of_week}
                     {' · '}
                     {entry.dept_time?.slice(0, 5)}
                   </p>
@@ -315,7 +316,7 @@ export default function UserDashboard({
                       <p className="mt-1 flex items-center gap-1.5 text-sm font-semibold text-slate-200">
                         <CalendarDays className="h-4 w-4 text-teal-300" />
 
-                        {booking.day_of_week}
+                        {booking.travel_date || 'Legacy booking: date unavailable'} · {booking.day_of_week}
                         {' · '}
                         {booking.dept_time?.slice(0, 5)}
                       </p>

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import {
   ArrowRight,
@@ -13,15 +13,20 @@ import {
 
 import type { Schedule } from '@/types/transit';
 
-const DAYS = [
-  'Monday',
-  'Tuesday',
-  'Wednesday',
-  'Thursday',
-  'Friday',
-  'Saturday',
-  'Sunday',
-];
+function upcomingDates() {
+  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+  const part = (name: string) => parts.find((item) => item.type === name)?.value || '';
+  const today = new Date(`${part('year')}-${part('month')}-${part('day')}T00:00:00Z`);
+  return Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(today);
+    date.setUTCDate(today.getUTCDate() + index);
+    return {
+      key: date.toISOString().slice(0, 10),
+      day: date.toLocaleDateString('en-IN', { weekday: 'long', timeZone: 'UTC' }),
+      label: `${date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })} ${date.toLocaleDateString('en-IN', { weekday: 'long', timeZone: 'UTC' })}`,
+    };
+  });
+}
 
 interface WeeklyScheduleProps {
   schedules?: Schedule[];
@@ -34,33 +39,22 @@ export default function WeeklySchedule({
   loading,
   onSelectBus,
 }: WeeklyScheduleProps) {
-  const [day, setDay] = useState('All');
+  const [dates, setDates] = useState<ReturnType<typeof upcomingDates>>([]);
+  const [selectedDate, setSelectedDate] = useState('');
 
-  const filtered =
-    day === 'All'
-      ? schedules
-      : schedules.filter((bus) => {
-          const value =
-            bus.days ??
-            bus.day_of_week ??
-            bus.weekday ??
-            bus.day;
+  useEffect(() => {
+    const updateDates = () => {
+      const next = upcomingDates();
+      setDates(next);
+      setSelectedDate((current) => next.some((date) => date.key === current) ? current : next[0].key);
+    };
+    updateDates();
+    const timer = window.setInterval(updateDates, 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
 
-          if (!value) {
-            return day !== 'Sunday';
-          }
-
-          const values = Array.isArray(value)
-            ? value
-            : String(value).split(',');
-
-          return values.some((item) =>
-            String(item)
-              .trim()
-              .toLowerCase()
-              .startsWith(day.slice(0, 3).toLowerCase())
-          );
-        });
+  const selected = dates.find((date) => date.key === selectedDate);
+  const filtered = selected ? schedules.filter((bus) => bus.travel_date === selected.key) : [];
 
   return (
     <section
@@ -79,7 +73,7 @@ export default function WeeklySchedule({
           </h2>
 
           <p className="mt-2 text-sm text-slate-400">
-            Choose a trip to reserve a seat or join its waitlist.
+            Choose a date to see its recurring trips.
           </p>
         </div>
 
@@ -98,19 +92,19 @@ export default function WeeklySchedule({
         className="mb-7 flex flex-wrap gap-2 rounded-2xl border border-slate-700/80 bg-slate-800/70 p-2"
         aria-label="Filter by day"
       >
-        {['All', ...DAYS].map((item) => (
+        {dates.map((item) => (
           <button
-            key={item}
+            key={item.key}
             type="button"
-            onClick={() => setDay(item)}
-            aria-pressed={day === item}
+            onClick={() => setSelectedDate(item.key)}
+            aria-pressed={selectedDate === item.key}
             className={`rounded-xl px-4 py-2 text-xs font-bold transition ${
-              day === item
+              selectedDate === item.key
                 ? 'bg-teal-200 text-slate-950 shadow-sm'
                 : 'text-slate-300 hover:bg-slate-700 hover:text-white'
             }`}
           >
-            {item}
+            {item.label}
           </button>
         ))}
       </div>
@@ -149,7 +143,7 @@ export default function WeeklySchedule({
 
             return (
               <article
-                key={bus.id}
+                key={`${bus.id}-${bus.travel_date}`}
                 className="group flex flex-col justify-between overflow-hidden rounded-3xl border border-slate-700/80 bg-slate-800 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-teal-500/50 hover:shadow-xl hover:shadow-slate-950/20"
               >
                 <div className="p-5 sm:p-6">
@@ -158,7 +152,7 @@ export default function WeeklySchedule({
                     <span className="inline-flex items-center gap-1.5 rounded-lg border border-teal-200/20 bg-teal-200/10 px-3 py-1.5 text-[11px] font-bold text-teal-200">
                       <CalendarDays className="h-3.5 w-3.5" />
 
-                      {bus.day_of_week || 'Recurring service'}
+                      {selected?.label || bus.day_of_week || 'Recurring service'}
                     </span>
 
                     <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-400">
@@ -200,7 +194,9 @@ export default function WeeklySchedule({
                       </p>
 
                       <div className="mt-2">
-                        {isFull ? (
+                        {bus.legacy_unresolved ? (
+                          <span className="text-xs font-bold text-amber-300">Availability pending review</span>
+                        ) : isFull ? (
                           <span className="inline-flex rounded-full bg-rose-400/10 px-2.5 py-1 text-xs font-bold text-rose-300">
                             Bus full
                           </span>
@@ -275,13 +271,14 @@ export default function WeeklySchedule({
                   <button
                     type="button"
                     onClick={() => onSelectBus(bus)}
-                    className={`flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold transition ${
+                    disabled={bus.legacy_unresolved}
+                    className={`flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold transition disabled:cursor-not-allowed disabled:opacity-50 ${
                       isFull
                         ? 'border border-amber-300/40 bg-amber-300/10 text-amber-200 hover:bg-amber-300/20'
                         : 'bg-teal-200 text-slate-950 hover:bg-teal-300'
                     }`}
                   >
-                    {isFull ? 'Join waitlist' : 'Book ticket'}
+                    {bus.legacy_unresolved ? 'Unavailable until records are reviewed' : isFull ? 'Join waitlist' : 'Book ticket'}
 
                     <ArrowRight className="h-4 w-4" />
                   </button>

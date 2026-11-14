@@ -15,7 +15,7 @@ const columnLabels: Record<string, string> = {
   bus_id: 'Bus ID', bus_no: 'Bus number', d_id: 'Driver ID', d_name: 'Driver', license_no: 'Licence', phone_no: 'Phone',
   route_id: 'Route ID', trip_id: 'Trip ID', user_id: 'Passenger ID', user_name: 'Passenger', booking_id: 'Booking ID',
   payment_id: 'Payment ID', request_id: 'Request ID', waitlist_id: 'Waitlist ID', dept_time: 'Departure', day_of_week: 'Day',
-  available_seats: 'Seats left', req_location: 'Pickup', total_req: 'Passengers', date_and_time: 'Requested time',
+  travel_date: 'Travel date', service_date: 'Service date', available_seats: 'Schedule seats', req_location: 'Pickup', total_req: 'Passengers', date_and_time: 'Requested time',
   queue_no: 'Queue', waiting_count: 'Waiting passengers', fare: 'Fare (INR)', paid: 'Paid (INR)', amount: 'Amount (INR)', stop_id: 'Stop ID',
 };
 const display = (value: unknown) => value == null ? '—' : String(value);
@@ -83,7 +83,7 @@ export default function AdminPortal({ admin }: { admin: AdminIdentity }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
-  const [activation, setActivation] = useState({ trip_id: '', bus_id: '', d_id: '', dept_time: '' });
+  const [activation, setActivation] = useState({ trip_id: '', bus_id: '', d_id: '', dept_time: '', travel_date: '' });
   const [activationOpen, setActivationOpen] = useState(false);
   const summary = useResource<AdminRow>('/api/admin/summary', revision);
   const result = useResource<AdminPageData>('/api/admin/' + resource + '?page=' + page, revision);
@@ -106,7 +106,7 @@ export default function AdminPortal({ admin }: { admin: AdminIdentity }) {
   async function activate(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setError(''); setMessage('');
     try {
-      const response = await fetch('/api/admin/waitlist-activation', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ trip_id: Number(activation.trip_id), bus_id: Number(activation.bus_id), d_id: Number(activation.d_id), dept_time: activation.dept_time }) });
+      const response = await fetch('/api/admin/waitlist-activation', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ trip_id: Number(activation.trip_id), bus_id: Number(activation.bus_id), d_id: Number(activation.d_id), dept_time: activation.dept_time, travel_date: activation.travel_date }) });
       const data = await response.json(); if (!response.ok) throw new Error(data.error || 'Activation failed.');
       setMessage(`Bus activated as trip #${data.trip_id}. ${data.assigned} waiting passengers assigned; ${data.available} seats remain.`);
       setActivationOpen(false);
@@ -137,7 +137,7 @@ export default function AdminPortal({ admin }: { admin: AdminIdentity }) {
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-xl font-extrabold">{definition.label}</h2>
           <p className="mt-1 max-w-2xl text-xs text-slate-500">{resource === 'requests' ? 'Approval records a decision. Create any additional departure separately in Schedules.' : resource === 'waitlist' ? 'See the waiting count for each trip. Activate another bus from the Schedules section; seats are assigned in queue order.' : definition.fields ? 'Create, edit or delete service records. Records in use cannot be deleted.' : 'Read-only records. No charges or refunds can be initiated here.'}</p></div>
           <div className="flex gap-2"><button aria-label="Refresh records" disabled={busy} onClick={() => refresh(value => value + 1)} className="rounded-lg border p-2"><RefreshCw size={18} /></button>
-            {definition.fields && <button disabled={busy} onClick={() => { setEditor({ row: null }); setError(''); }} className="flex items-center gap-2 rounded-lg bg-teal-700 px-3 py-2 text-sm font-bold text-white"><Plus size={16} /> Add</button>}</div>
+            {definition.fields && resource !== 'waitlist' && <button disabled={busy} onClick={() => { setEditor({ row: null }); setError(''); }} className="flex items-center gap-2 rounded-lg bg-teal-700 px-3 py-2 text-sm font-bold text-white"><Plus size={16} /> Add</button>}</div>
         </div>
         {resource === 'trips' && activationOpen && (
   <form
@@ -179,6 +179,9 @@ export default function AdminPortal({ admin }: { admin: AdminIdentity }) {
         </p>
       </div>
 
+      <label className="block mb-4 text-sm font-bold">Travel date
+        <input required type="date" value={activation.travel_date} onChange={event => setActivation(current => ({...current, travel_date: event.target.value}))} className="mt-1 block rounded-lg border p-2 text-slate-900" />
+      </label>
       <div className="grid gap-4 sm:grid-cols-3">
         <label className="block">
           <span className="text-xs font-bold text-slate-700">
@@ -272,7 +275,7 @@ export default function AdminPortal({ admin }: { admin: AdminIdentity }) {
         </tr></thead><tbody>{rows.map((row, index) => <tr key={resource === 'stopOrder' ? String(row.route_id) + ':' + row.sequence_no : String(row[definition.id] ?? index)} className="border-t border-slate-100">
           {columns.map(column => <td key={column} className="whitespace-nowrap p-3">{display(row[column])}</td>)}
           {hasActions && <td className="whitespace-nowrap p-3"><div className="flex gap-3">
-            {resource === 'trips' && <button disabled={busy} className="font-bold text-teal-700" onClick={() => { setActivation({ trip_id: String(row.trip_id), bus_id: '', d_id: '', dept_time: String(row.dept_time || '').slice(0,5) }); setError(''); setMessage(''); setActivationOpen(true); }}>Activate additional bus</button>}
+            {resource === 'trips' && <button disabled={busy} className="font-bold text-teal-700" onClick={() => { setActivation({ trip_id: String(row.trip_id), bus_id: '', d_id: '', dept_time: String(row.dept_time || '').slice(0,5), travel_date: '' }); setError(''); setMessage(''); setActivationOpen(true); }}>Activate additional bus</button>}
             {resource === 'requests' ? row.status === 'Pending' ? <>
               <button disabled={busy} className="font-bold text-teal-700" onClick={() => confirm({ action: 'approve', id: row.request_id }, 'Approve this request? This will not create a new trip automatically.')}>Approve</button>
               <button disabled={busy} className="text-red-700" onClick={() => confirm({ action: 'reject', id: row.request_id }, 'Reject this request?')}>Reject</button>

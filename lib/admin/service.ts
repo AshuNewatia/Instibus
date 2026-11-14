@@ -14,7 +14,7 @@ const lists: Record<AdminResource, string> = {
   buses: 'SELECT bus_id, bus_no, capacity FROM public.bus ORDER BY bus_id',
   drivers: 'SELECT d_id, d_name, license_no, phone_no FROM public.driver ORDER BY d_id',
   routes: 'SELECT route_id, origin, destination, fare FROM public.route ORDER BY route_id',
-  trips: `SELECT t.trip_id, t.bus_id, t.route_id, t.d_id, t.day_of_week, t.dept_time, t.available_seats,
+  trips: `SELECT t.trip_id, t.bus_id, t.route_id, t.d_id, t.day_of_week, t.dept_time, t.available_seats, to_char(t.service_date,'YYYY-MM-DD') AS service_date,
     b.bus_no, r.origin, r.destination, d.d_name,
     (SELECT COUNT(*)::int FROM public.waitlist w WHERE w.trip_id = t.trip_id AND w.activated_booking_id IS NULL) AS waiting_count FROM public.trip_schedule t
     JOIN public.bus b USING(bus_id) JOIN public.route r USING(route_id) JOIN public.driver d USING(d_id) ORDER BY t.trip_id`,
@@ -23,7 +23,7 @@ const lists: Record<AdminResource, string> = {
   stopOrder: `SELECT o.route_id, o.sequence_no, o.stop_id, s.stop_name FROM public.stop_order o
     JOIN public.stops s USING(stop_id) ORDER BY o.route_id, o.sequence_no`,
   bookings: `SELECT b.booking_id, b.booked_at, b.user_id, u.user_name, u.roll_no, b.trip_id,
-    r.origin, r.destination, t.day_of_week, t.dept_time, r.fare, p.amount AS paid
+    r.origin, r.destination, t.day_of_week, t.dept_time, to_char(b.travel_date,'YYYY-MM-DD') AS travel_date, r.fare, p.amount AS paid
     FROM transit.bookings b JOIN public."User" u USING(user_id)
     JOIN public.trip_schedule t USING(trip_id) JOIN public.route r USING(route_id)
     LEFT JOIN transit.payments p USING(booking_id) ORDER BY b.booking_id DESC`,
@@ -35,7 +35,7 @@ const lists: Record<AdminResource, string> = {
     JOIN public."User" u USING(user_id) JOIN public.trip_schedule t USING(trip_id)
     JOIN public.route r USING(route_id) ORDER BY q.request_id DESC`,
   waitlist: `SELECT w.waitlist_id, w.created_at, w.queue_no, w.user_id, w.trip_id, u.user_name,
-    r.origin, r.destination, t.available_seats, COUNT(*) OVER (PARTITION BY w.trip_id)::int AS waiting_count FROM public.waitlist w
+    r.origin, r.destination, to_char(w.travel_date,'YYYY-MM-DD') AS travel_date, COUNT(*) OVER (PARTITION BY w.trip_id, w.travel_date)::int AS waiting_count FROM public.waitlist w
     JOIN public."User" u USING(user_id) JOIN public.trip_schedule t USING(trip_id)
     JOIN public.route r USING(route_id) WHERE w.activated_booking_id IS NULL ORDER BY w.trip_id, w.queue_no, w.waitlist_id`,
 };
@@ -89,15 +89,13 @@ async function editService(client: DatabaseClient, resource: keyof typeof tables
     const { rows: [bus] } = await client.query('SELECT capacity FROM public.bus WHERE bus_id = $1 FOR UPDATE', [fields.bus_id]);
     if (!bus) throw new AdminError('Bus not found.');
     const { rows: [count] } = await client.query('SELECT COUNT(*)::int AS booked FROM transit.bookings WHERE trip_id = $1', [id]);
-    if (Number(fields.available_seats) + Number(count.booked) > Number(bus.capacity))
+    if (Number(fields.available_seats) > Number(bus.capacity))
       throw new AdminError('Available seats plus bookings exceed this bus capacity.', 409);
     if (Number(count.booked) > 0 && ['bus_id', 'route_id', 'day_of_week', 'dept_time'].some(key => String(existing?.[key]) !== String(fields[key])))
       throw new AdminError('Booked trips cannot change bus, route, day or departure. Create a new trip instead.', 409);
   }
   if (resource === 'buses' && id) {
-    const { rows: [maximum] } = await client.query(`SELECT COALESCE(MAX(t.available_seats +
-      (SELECT COUNT(*) FROM transit.bookings b WHERE b.trip_id = t.trip_id)),0) AS allocated
-      FROM public.trip_schedule t WHERE t.bus_id = $1`, [id]);
+    const { rows: [maximum] } = await client.query(`SELECT GREATEST(COALESCE((SELECT MAX(t.available_seats) FROM public.trip_schedule t WHERE t.bus_id=$1),0), COALESCE((SELECT MAX(x.booked) FROM (SELECT COUNT(*) AS booked FROM transit.bookings b JOIN public.trip_schedule t USING(trip_id) WHERE t.bus_id=$1 AND b.travel_date IS NOT NULL GROUP BY b.trip_id,b.travel_date) x),0)) AS allocated`, [id]);
     if (Number(fields.capacity) < Number(maximum.allocated)) throw new AdminError('Capacity is below the seats allocated to an existing trip.', 409);
   }
   if (resource === 'routes' && id && Object.entries(adminSections.routes.fields!).some(([key, field]) =>
@@ -128,39 +126,26 @@ async function decideRequest(client: DatabaseClient, body: Record<string, unknow
 }
 
 async function editWaitlist(client: DatabaseClient, body: Record<string, unknown>) {
-  if (!['create', 'remove', 'promote'].includes(String(body.action))) throw new AdminError('Choose a valid waitlist action.');
-  const fields = body.action === 'create' ? validateFields('waitlist', body.fields) : null;
-  const id = fields ? null : recordId(body.id);
-  let entry;
-  if (id) {
-    const result = await client.query('SELECT * FROM public.waitlist WHERE waitlist_id = $1 AND activated_booking_id IS NULL', [id]);
-    entry = result.rows[0];
-    if (!entry) throw new AdminError('Waitlist entry no longer exists.', 404);
-  }
-  const tripId = Number(fields?.trip_id ?? entry?.trip_id);
-  const { rows: [trip] } = await client.query('SELECT available_seats FROM public.trip_schedule WHERE trip_id = $1 FOR UPDATE', [tripId]);
+  if (!['remove', 'promote'].includes(String(body.action))) throw new AdminError('Passengers must join a dated waitlist from the timetable.');
+  const id = recordId(body.id);
+  const { rows: [entry] } = await client.query("SELECT *, to_char(travel_date,'YYYY-MM-DD') AS date_string FROM public.waitlist WHERE waitlist_id=$1 AND activated_booking_id IS NULL", [id]);
+  if (!entry) throw new AdminError('Waitlist entry no longer exists.', 404);
+  const { rows: [trip] } = await client.query('SELECT b.capacity FROM public.trip_schedule t JOIN public.bus b USING(bus_id) WHERE t.trip_id=$1 FOR UPDATE OF t', [entry.trip_id]);
   if (!trip) throw new AdminError('Trip not found.', 404);
   await client.query('LOCK TABLE public.waitlist IN SHARE ROW EXCLUSIVE MODE');
-  if (fields) {
-    const duplicate = await client.query('SELECT 1 FROM public.waitlist WHERE trip_id = $1 AND user_id = $2 AND activated_booking_id IS NULL', [tripId, fields.user_id]);
-    if (duplicate.rows.length) throw new AdminError('Passenger is already on this waitlist.', 409);
-    const { rows: [last] } = await client.query('SELECT COALESCE(MAX(queue_no),0) + 1 AS next FROM public.waitlist WHERE trip_id = $1', [tripId]);
-    const row = await allocate(client, 'public.waitlist', 'waitlist_id', { ...fields, queue_no: Number(last.next) });
-    return { recordId: Number(row.waitlist_id), result: row };
-  }
-  const present = await client.query('SELECT 1 FROM public.waitlist WHERE waitlist_id = $1', [id]);
-  if (!present.rows.length) throw new AdminError('Waitlist entry no longer exists.', 404);
-  let bookingId: number | undefined;
-  if (body.action === 'promote') {
-    const { rows: [first] } = await client.query('SELECT waitlist_id FROM public.waitlist WHERE trip_id = $1 AND activated_booking_id IS NULL ORDER BY queue_no, waitlist_id LIMIT 1', [tripId]);
-    if (Number(first.waitlist_id) !== id) throw new AdminError('Promote the first passenger in the queue.', 409);
-    if (Number(trip.available_seats) < 1) throw new AdminError('No seats available.', 409);
-    await client.query('UPDATE public.trip_schedule SET available_seats = available_seats - 1 WHERE trip_id = $1', [tripId]);
-    const booking = await allocate(client, 'transit.bookings', 'booking_id', { user_id: Number(entry!.user_id), trip_id: tripId });
-    bookingId = Number(booking.booking_id);
-  }
-  await client.query('DELETE FROM public.waitlist WHERE waitlist_id = $1', [id]);
-  return { recordId: id!, result: { ok: true, booking_id: bookingId } };
+  const { rows: [current] } = await client.query("SELECT *, to_char(travel_date,'YYYY-MM-DD') AS date_string FROM public.waitlist WHERE waitlist_id=$1 AND activated_booking_id IS NULL FOR UPDATE", [id]);
+  if (!current) throw new AdminError('Waitlist entry no longer exists.', 404);
+  if (body.action === 'remove') { await client.query('DELETE FROM public.waitlist WHERE waitlist_id=$1', [id]); return {recordId:id,result:{ok:true}}; }
+  if (!current.date_string) throw new AdminError('Legacy waitlist entry has no date. Remove it and ask the passenger to join again.', 409);
+  const {rows:[first]} = await client.query('SELECT waitlist_id FROM public.waitlist WHERE trip_id=$1 AND travel_date=$2 AND activated_booking_id IS NULL ORDER BY queue_no,waitlist_id LIMIT 1', [entry.trip_id,current.date_string]);
+  if (Number(first?.waitlist_id) !== id) throw new AdminError('Promote the first passenger for this date.',409);
+  const {rows:[count]} = await client.query('SELECT COUNT(*)::int AS booked FROM transit.bookings WHERE trip_id=$1 AND travel_date=$2', [entry.trip_id,current.date_string]);
+  if (Number(count.booked) >= Number(trip.capacity)) throw new AdminError('No seats available for this date.',409);
+  await client.query('LOCK TABLE transit.bookings IN SHARE ROW EXCLUSIVE MODE');
+  const {rows:[booking]} = await client.query(`INSERT INTO transit.bookings(booking_id,user_id,trip_id,travel_date)
+    SELECT COALESCE(MAX(booking_id),0)+1,$1,$2,$3 FROM transit.bookings RETURNING booking_id`, [entry.user_id,entry.trip_id,current.date_string]);
+  await client.query('UPDATE public.waitlist SET activated_booking_id=$1 WHERE waitlist_id=$2',[booking.booking_id,id]);
+  return {recordId:id,result:{ok:true,booking_id:booking.booking_id}};
 }
 
 export async function mutateSection(pool: Pool, actorId: number, resource: AdminResource, body: Record<string, unknown>) {

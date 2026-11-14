@@ -82,6 +82,8 @@ export default function BoardingPass({
             </span>
           </div>
 
+          <div className="flex justify-between text-xs"><span className="text-slate-500">Travel date</span><span className="font-semibold text-slate-800">{schedule.travel_date}</span></div>
+
           <div className="flex justify-between text-xs">
             <span className="text-slate-500">
               Route

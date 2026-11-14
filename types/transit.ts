@@ -14,6 +14,8 @@ export interface Passenger {
 export interface Schedule {
   id: number;
   day_of_week: string;
+  travel_date: string;
+  legacy_unresolved: boolean;
   departure_time: string;
   available_seats: number;
   waiting_count: number;
@@ -30,7 +32,7 @@ export interface Schedule {
 }
 
 export interface BookingConfirmation {
-  schedule: Pick<Schedule, 'departure_time' | 'bus_number' | 'route_from' | 'route_to'>;
+  schedule: Pick<Schedule, 'departure_time' | 'bus_number' | 'route_from' | 'route_to' | 'travel_date'>;
   booking: {
     booking_code: string;
     passenger_name: string;
@@ -40,6 +42,7 @@ export interface BookingConfirmation {
 }
 
 export interface Booking {
+  travel_date: string | null;
   booking_id: number;
   origin: string;
   destination: string;

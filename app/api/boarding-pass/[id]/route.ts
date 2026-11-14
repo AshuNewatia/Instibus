@@ -33,6 +33,7 @@ export async function GET(
     const { rows: [ticket] } = await pool.query(
       `SELECT
          b.booking_id,
+         to_char(b.travel_date, 'YYYY-MM-DD') AS travel_date,
          u.user_name,
          u.roll_no,
          r.origin,
@@ -103,7 +104,7 @@ export async function GET(
       ['Bus', ticket.bus_no],
       [
         'Departure',
-        `${ticket.day_of_week} at ${String(ticket.dept_time).slice(0, 5)}`,
+        `${ticket.travel_date || 'Date unavailable'} (${ticket.day_of_week}) at ${String(ticket.dept_time).slice(0, 5)}`,
       ],
       ['Fare paid', `INR ${ticket.amount}`],
     ];
@@ -130,7 +131,7 @@ export async function GET(
     });
 
     page.drawText(
-      'Recurring weekly trip. Verify ticket ID against the booking record.',
+      'Verify ticket ID and travel date against the booking record.',
       {
         x: 40,
         y: 35,

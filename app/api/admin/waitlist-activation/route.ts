@@ -1,6 +1,7 @@
 import pool from '@/lib/db';
 import { requireAdmin, adminFailure } from '@/lib/admin/auth';
 import { AdminError } from '@/lib/admin/validation';
+import { validateTripDate } from '@/lib/travel-date';
 
 export async function POST(request: Request) {
   let client;
@@ -15,6 +16,7 @@ export async function POST(request: Request) {
       bus_id,
       d_id,
       dept_time,
+      travel_date,
     } = body;
 
     const validIds = [trip_id, bus_id, d_id].every(
@@ -62,8 +64,8 @@ export async function POST(request: Request) {
       [trip_id]
     );
 
-    if (!originalTrip) {
-      throw new AdminError('Original trip not found.', 404);
+    if (!originalTrip || !(await validateTripDate(client, trip_id, travel_date))) {
+      throw new AdminError('Trip is unavailable on that date.', 400);
     }
 
     const {
@@ -109,11 +111,12 @@ export async function POST(request: Request) {
          user_id
        FROM public.waitlist
        WHERE trip_id = $1
+         AND travel_date = $3::date
          AND activated_booking_id IS NULL
        ORDER BY queue_no, waitlist_id
        LIMIT $2
        FOR UPDATE`,
-      [trip_id, bus.capacity]
+      [trip_id, bus.capacity, travel_date]
     );
 
     const remainingSeats = Number(bus.capacity) - entries.length;
@@ -129,7 +132,8 @@ export async function POST(request: Request) {
          dept_time,
          bus_id,
          d_id,
-         available_seats
+         available_seats,
+         service_date
        )
        SELECT
          COALESCE(MAX(trip_id), 0) + 1,
@@ -138,7 +142,8 @@ export async function POST(request: Request) {
          $3,
          $4,
          $5,
-         $6
+         $6,
+         $7::date
        FROM public.trip_schedule
        RETURNING trip_id`,
       [
@@ -148,6 +153,7 @@ export async function POST(request: Request) {
         bus_id,
         d_id,
         remainingSeats,
+        travel_date,
       ]
     );
 
@@ -159,17 +165,20 @@ export async function POST(request: Request) {
         `INSERT INTO transit.bookings (
            booking_id,
            user_id,
-           trip_id
+           trip_id,
+           travel_date
          )
          SELECT
            COALESCE(MAX(booking_id), 0) + 1,
            $1,
-           $2
+           $2,
+           $3::date
          FROM transit.bookings
          RETURNING booking_id`,
         [
           entry.user_id,
           newTrip.trip_id,
+          travel_date,
         ]
       );
 
@@ -189,10 +198,12 @@ export async function POST(request: Request) {
       `UPDATE public.waitlist
        SET trip_id = $1
        WHERE trip_id = $2
+         AND travel_date = $3::date
          AND activated_booking_id IS NULL`,
       [
         newTrip.trip_id,
         trip_id,
+        travel_date,
       ]
     );
 

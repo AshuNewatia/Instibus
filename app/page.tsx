@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import Header from '@/components/Header';
 import Hero from '@/components/Hero';
@@ -32,6 +32,13 @@ export default function Home() {
   const [pass, setPass] = useState<BookingConfirmation | null>(null);
   const [open, setOpen] = useState(false);
   const [revision, refresh] = useState(0);
+
+  useEffect(() => {
+    const dateKey = () => new Intl.DateTimeFormat('en-CA', {timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+    let current = dateKey();
+    const timer = window.setInterval(() => { const next = dateKey(); if (next !== current) { current = next; refresh(value => value + 1); } }, 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   const passenger = useResource<Passenger>('/api/passenger');
   const trips = useResource<Schedule[]>('/api/schedules', revision);
