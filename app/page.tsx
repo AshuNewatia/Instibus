@@ -12,6 +12,7 @@ import BoardingPass from '@/components/BoardingPass';
 import AllSchedulesModal from '@/components/AllSchedulesModal';
 import Profile from '@/components/Profile';
 import Developers from '@/components/Developers';
+import SharedRequests from '@/components/SharedRequests';
 
 import { useResource } from '@/lib/useResource';
 import type { BookingConfirmation, Passenger, PassengerTab, Schedule } from '@/types/transit';
@@ -52,7 +53,7 @@ export default function Home() {
         onOpenAllSchedules={() => setOpen(true)}
       />
 
-      <main className="pb-16">
+      <main>
         {passenger.error && (
           <p
             role="alert"
@@ -102,6 +103,9 @@ export default function Home() {
                 />
               </div>
             )}
+            <div className="bg-slate-900">
+              <SharedRequests />
+            </div>
           </>
         )}
 
@@ -112,13 +116,10 @@ export default function Home() {
 
         {/* Trip Requests */}
         {tab === 'requests' && (
-          <RequestBus
-            schedules={schedules}
-            user={passenger.data}
-            schedulesError={trips.error}
-          />
-        )}
-
+  <div className="bg-slate-900">
+    <SharedRequests create />
+  </div>
+)}
         {/* Profile */}
         {tab === 'profile' && (
           <Profile

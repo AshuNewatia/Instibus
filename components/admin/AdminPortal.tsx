@@ -7,6 +7,7 @@ import { Bus, Plus, RefreshCw, X } from 'lucide-react';
 import { adminSections } from '@/lib/admin/resources';
 import { useResource } from '@/lib/useResource';
 import type { AdminIdentity, AdminPageData, AdminResource, AdminRow } from '@/types/admin';
+import SharedRequestDemand from './SharedRequestDemand';
 
 const sections = Object.keys(adminSections) as AdminResource[];
 const statsLabels = { trips: 'Scheduled trips', bookings: 'Reserved seats', pending_requests: 'Pending requests', waiting: 'On the waitlist', recorded_payments: 'Recorded payments (INR)' };
@@ -129,6 +130,9 @@ export default function AdminPortal({ admin }: { admin: AdminIdentity }) {
         <p className="text-xs font-semibold text-slate-500">{label}</p><p className="mt-2 text-2xl font-black">{display(summary.data?.[key])}</p></div>)}</div>
       <nav aria-label="Admin sections" className="mb-5 flex gap-2 overflow-x-auto pb-2">{sections.map(key => <button key={key} disabled={busy} aria-pressed={key === resource} onClick={() => choose(key)}
         className={'shrink-0 rounded-xl border px-4 py-2 text-sm font-bold ' + (key === resource ? 'border-teal-700 bg-teal-700 text-white' : 'border-slate-200 bg-white')}>{adminSections[key].label}</button>)}</nav>
+      {resource === 'requests' && (
+  <SharedRequestDemand revision={revision} />
+)}
       <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:p-6">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-xl font-extrabold">{definition.label}</h2>
           <p className="mt-1 max-w-2xl text-xs text-slate-500">{resource === 'requests' ? 'Approval records a decision. Create any additional departure separately in Schedules.' : resource === 'waitlist' ? 'See the waiting count for each trip. Activate another bus from the Schedules section; seats are assigned in queue order.' : definition.fields ? 'Create, edit or delete service records. Records in use cannot be deleted.' : 'Read-only records. No charges or refunds can be initiated here.'}</p></div>
