@@ -1,4 +1,6 @@
 'use client';
+import ErrorNotice from '@/components/ErrorNotice';
+
 
 import WeeklySchedule from './WeeklySchedule';
 import type { Schedule } from '@/types/transit';
@@ -27,28 +29,28 @@ export default function AllSchedulesModal({
       role="dialog"
       aria-modal="true"
       aria-label="All schedules"
-      className="fixed inset-0 z-50 overflow-y-auto bg-slate-950/50 backdrop-blur-sm"
+      className="fixed inset-0 z-50 overflow-y-auto bg-overlay"
     >
-      <div className="min-h-screen bg-slate-900 pb-8">
-        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-700 bg-slate-900 px-4 py-4">
-          <h2 className="text-lg font-black text-white">
+      <div className="all-schedules-panel min-h-screen bg-canvas pb-8">
+        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-canvas px-4 py-4">
+          <h2 className="text-lg  text-ink">
             Weekly Schedule
           </h2>
 
           <button
             onClick={onClose}
-            className="rounded-lg bg-teal-300 px-4 py-2 text-sm font-bold text-slate-950 hover:bg-teal-400"
+            className="button-secondary"
           >
             Close
           </button>
         </div>
 
         {error ? (
-          <p role="alert" className="p-6 text-slate-200">
+          <ErrorNotice className="p-6">
             {error}
-          </p>
+          </ErrorNotice>
         ) : (
-          <div className="bg-slate-900">
+          <div className="bg-canvas">
             <WeeklySchedule
               schedules={schedules}
               loading={loading}

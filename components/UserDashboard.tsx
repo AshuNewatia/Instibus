@@ -1,4 +1,6 @@
 'use client';
+import ErrorNotice from '@/components/ErrorNotice';
+
 
 import { useState } from 'react';
 
@@ -13,6 +15,8 @@ import {
 } from 'lucide-react';
 
 import PayBooking from './PayBooking';
+import StatusBadge from './StatusBadge';
+import LoadingState from './LoadingState';
 
 import { useResource } from '../lib/useResource';
 
@@ -57,73 +61,73 @@ export default function UserDashboard({
   const waitlistCount = waitlist.data?.length || 0;
 
   return (
-    <section className="min-h-[75vh] bg-slate-900 px-4 py-10 text-white sm:px-6 sm:py-14">
+    <section className="min-h-page-min bg-canvas px-4 py-10 text-ink sm:px-6 sm:py-14">
       <div className="mx-auto max-w-6xl">
         {/* Heading */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-teal-300">
+            <p className="text-sm font-medium uppercase tracking-sign text-accent">
               Your journeys
             </p>
 
-            <h1 className="mt-2 text-3xl font-black tracking-tight sm:text-4xl">
+            <h1 className="mt-2 text-3xl  tracking-tight sm:text-4xl">
               My bookings
             </h1>
 
-            <p className="mt-2 text-sm text-slate-400">
+            <p className="mt-2 text-base text-muted">
               {user
                 ? `${user.user_name} · ${user.roll_no}`
                 : 'View and manage your reserved seats.'}
             </p>
           </div>
 
-          <div className="inline-flex w-fit items-center gap-2 rounded-full border border-slate-700 bg-slate-800 px-4 py-2 text-xs font-semibold text-slate-300">
-            <Ticket className="h-4 w-4 text-teal-300" />
+          <div className="inline-flex w-fit items-center gap-2 rounded-pill border border-line bg-surface px-4 py-2 text-sm font-medium text-muted">
+            <Ticket className="h-4 w-4 text-accent" />
 
             Your InstiBus ticket wallet
           </div>
         </div>
 
         {/* Summary cards */}
-        <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <div className="rounded-2xl border border-slate-700 bg-slate-800 p-5">
+        <div className="journey-summary">
+          <div className="journey-total">
             <div className="flex items-center justify-between">
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+              <p className="text-sm font-medium uppercase tracking-wide text-muted">
                 Paid bookings
               </p>
 
-              <CheckCircle2 className="h-5 w-5 text-teal-300" />
+              <CheckCircle2 className="h-5 w-5 text-ink" />
             </div>
 
-            <p className="mt-3 text-3xl font-black">
+            <p className="mt-3 font-mono text-3xl">
               {paidCount}
             </p>
           </div>
 
-          <div className="rounded-2xl border border-slate-700 bg-slate-800 p-5">
+          <div className="journey-total">
             <div className="flex items-center justify-between">
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+              <p className="text-sm font-medium uppercase tracking-wide text-muted">
                 Payment pending
               </p>
 
-              <Clock3 className="h-5 w-5 text-amber-300" />
+              <Clock3 className="h-5 w-5 text-warning" />
             </div>
 
-            <p className="mt-3 text-3xl font-black">
+            <p className="mt-3 font-mono text-3xl">
               {pendingCount}
             </p>
           </div>
 
-          <div className="rounded-2xl border border-slate-700 bg-slate-800 p-5">
+          <div className="journey-total">
             <div className="flex items-center justify-between">
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+              <p className="text-sm font-medium uppercase tracking-wide text-muted">
                 Waitlisted trips
               </p>
 
-              <Hourglass className="h-5 w-5 text-amber-300" />
+              <Hourglass className="h-5 w-5 text-warning" />
             </div>
 
-            <p className="mt-3 text-3xl font-black">
+            <p className="mt-3 font-mono text-3xl">
               {waitlistCount}
             </p>
           </div>
@@ -131,72 +135,61 @@ export default function UserDashboard({
 
         {/* Loading and errors */}
         {loading && (
-          <div className="mt-8 rounded-2xl border border-slate-700 bg-slate-800 p-8 text-center text-sm text-slate-300">
-            Loading your bookings…
-          </div>
+          <LoadingState label="Loading your bookings…" />
         )}
 
         {error && (
-          <p
-            role="alert"
-            className="mt-8 rounded-2xl border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-200"
-          >
+          <ErrorNotice className="mt-8 rounded-panel border p-4 text-base">
             {error}
-          </p>
+          </ErrorNotice>
         )}
 
         {waitlist.error && (
-          <p
-            role="alert"
-            className="mt-5 rounded-2xl border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-200"
-          >
+          <ErrorNotice className="mt-5 rounded-panel border p-4 text-base">
             {waitlist.error}
-          </p>
+          </ErrorNotice>
         )}
 
         {/* Waitlist */}
         {!!waitlist.data?.length && (
           <div className="mt-10">
             <div className="mb-4">
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-amber-300">
+              <p className="text-sm font-medium uppercase tracking-sign text-warning">
                 Your waitlist
               </p>
 
-              <h2 className="mt-2 text-xl font-black">
+              <h2 className="mt-2 text-xl ">
                 Waiting for a seat
               </h2>
 
-              <p className="mt-1 text-sm text-slate-400">
+              <p className="mt-1 text-base text-muted">
                 No payment is required until a seat is assigned.
               </p>
             </div>
 
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="bookings-grid">
               {waitlist.data.map((entry) => (
                 <article
                   key={entry.waitlist_id}
-                  className="rounded-3xl border border-amber-400/20 bg-slate-800 p-5 sm:p-6"
+                  className="waitlist-card"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-400/10 px-3 py-1.5 text-xs font-bold text-amber-300">
-                      <Hourglass className="h-3.5 w-3.5" />
-                      Waitlisted
-                    </span>
+                    <StatusBadge status="Waitlisted" />
 
-                    <span className="text-xs font-semibold text-slate-400">
+                    <span className="text-sm font-medium text-muted">
                       Queue #{entry.queue_no}
                     </span>
                   </div>
 
-                  <div className="mt-5 flex items-center gap-2 text-lg font-extrabold">
+                  <div className="mt-5 flex items-center gap-2 text-lg font-medium">
                     <span>{entry.origin}</span>
 
-                    <ArrowRight className="h-4 w-4 shrink-0 text-teal-300" />
+                    <ArrowRight className="h-4 w-4 shrink-0 text-accent" />
 
                     <span>{entry.destination}</span>
                   </div>
 
-                  <p className="mt-2 flex items-center gap-2 text-sm text-slate-400">
+                  <p className="mt-2 flex items-center gap-2 text-base text-muted">
                     <CalendarDays className="h-4 w-4" />
 
                     {entry.day_of_week}
@@ -205,13 +198,13 @@ export default function UserDashboard({
                   </p>
 
                   {/* Waitlist status */}
-                  <div className="mt-5 rounded-2xl border border-slate-700 bg-slate-900/50 p-4">
-                    <div className="flex items-center gap-2 text-xs font-bold text-amber-200">
-                      <span className="h-2 w-2 rounded-full bg-amber-300" />
+                  <div className="mt-5 rounded-panel border border-line bg-canvas p-4">
+                    <div className="flex items-center gap-2 text-sm font-medium text-warning">
+                      <span className="h-2 w-2 rounded-pill bg-warning-soft" />
                       Joined waitlist
                     </div>
 
-                    <p className="mt-2 text-xs leading-5 text-slate-400">
+                    <p className="mt-2 text-sm leading-5 text-muted">
                       Once a seat is assigned, it will appear below as a
                       payment-pending booking.
                     </p>
@@ -225,11 +218,11 @@ export default function UserDashboard({
         {/* Bookings heading */}
         {!loading && (
           <div className="mb-4 mt-10">
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-teal-300">
+            <p className="text-sm font-medium uppercase tracking-sign text-accent">
               Your tickets
             </p>
 
-            <h2 className="mt-2 text-xl font-black">
+            <h2 className="mt-2 text-xl ">
               Reserved journeys
             </h2>
           </div>
@@ -237,83 +230,65 @@ export default function UserDashboard({
 
         {/* Empty state */}
         {!loading && bookings?.length === 0 && (
-          <div className="rounded-3xl border border-dashed border-slate-700 bg-slate-800/70 p-10 text-center sm:p-14">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-teal-400/10">
-              <Ticket className="h-7 w-7 text-teal-300" />
+          <div className="rounded-panel border border-dashed border-line bg-surface p-10 text-center sm:p-14">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-panel bg-signal-soft">
+              <Ticket className="h-7 w-7 text-accent" />
             </div>
 
-            <h3 className="mt-4 text-lg font-bold">
+            <h3 className="mt-4 text-lg ">
               No bookings yet
             </h3>
 
-            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-400">
+            <p className="mx-auto mt-2 max-w-md text-base leading-6 text-muted">
               Choose a trip from the timetable to reserve your first seat.
             </p>
           </div>
         )}
 
         {/* Booking cards */}
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="bookings-grid">
           {bookings?.map((booking) => {
             const isPaid = booking.paid != null;
 
             return (
               <article
                 key={booking.booking_id}
-                className="overflow-hidden rounded-3xl border border-slate-700 bg-slate-800 shadow-lg shadow-slate-950/10"
+                className="booking-card"
               >
                 <div className="p-5 sm:p-6">
                   {/* Header */}
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="rounded-lg border border-slate-700 bg-slate-900/70 px-3 py-1.5 font-mono text-xs font-bold text-slate-300">
+                    <span className="rounded-control border border-line bg-canvas px-3 py-1.5 font-mono text-sm font-medium text-muted">
                       IB-{booking.booking_id}
                     </span>
 
-                    <span
-                      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold ${
-                        isPaid
-                          ? 'bg-teal-400/10 text-teal-300'
-                          : 'bg-amber-400/10 text-amber-300'
-                      }`}
-                    >
-                      {isPaid ? (
-                        <>
-                          <CheckCircle2 className="h-3.5 w-3.5" />
-                          Paid
-                        </>
-                      ) : (
-                        <>
-                          <Clock3 className="h-3.5 w-3.5" />
-                          Payment pending
-                        </>
-                      )}
-                    </span>
+                    <StatusBadge status={isPaid ? 'Paid' : 'Payment pending'} />
                   </div>
 
                   {/* Route */}
                   <div className="mt-6">
-                    <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">
+                    <p className="text-label font-medium uppercase tracking-sign text-muted">
                       Journey
                     </p>
 
-                    <div className="mt-2 flex items-center gap-2 text-lg font-black sm:text-xl">
+                    <div className="mt-2 flex items-center gap-2 text-lg font-medium sm:text-xl">
                       <span>{booking.origin}</span>
 
-                      <ArrowRight className="h-5 w-5 shrink-0 text-teal-300" />
+                      <ArrowRight className="h-5 w-5 shrink-0 text-accent" />
 
                       <span>{booking.destination}</span>
                     </div>
                   </div>
 
                   {/* Trip details */}
-                  <div className="mt-5 grid grid-cols-2 gap-4 rounded-2xl bg-slate-900/60 p-4">
+                  <div className="booking-facts">
                     <div>
-                      <p className="text-[10px] font-bold uppercase tracking-wide text-slate-500">
+                      <p className="text-label font-medium uppercase tracking-wide text-muted">
                         Departure
                       </p>
 
-                      <p className="mt-1 flex items-center gap-1.5 text-sm font-semibold text-slate-200">
-                        <CalendarDays className="h-4 w-4 text-teal-300" />
+                      <p className="booking-departure mt-1 flex items-center gap-1.5 text-base text-ink">
+                        <CalendarDays className="h-4 w-4 text-accent" />
 
                         {booking.day_of_week}
                         {' · '}
@@ -322,18 +297,18 @@ export default function UserDashboard({
                     </div>
 
                     <div className="text-right">
-                      <p className="text-[10px] font-bold uppercase tracking-wide text-slate-500">
+                      <p className="text-label font-medium uppercase tracking-wide text-muted">
                         {isPaid ? 'Amount paid' : 'Fare'}
                       </p>
 
-                      <p className="mt-1 text-lg font-black text-white">
+                      <p className="mt-1 font-mono text-lg text-ink">
                         ₹{isPaid ? booking.paid : booking.fare}
                       </p>
                     </div>
                   </div>
 
                   {/* Status explanation */}
-                  <p className="mt-4 text-xs leading-5 text-slate-400">
+                  <p className="mt-4 text-sm leading-5 text-muted">
                     {isPaid
                       ? 'Your payment is recorded. Download your boarding pass below.'
                       : 'Your seat is reserved. Complete payment to download your boarding pass.'}
@@ -344,7 +319,7 @@ export default function UserDashboard({
                     <a
                       href={`/api/boarding-pass/${booking.booking_id}`}
                       download
-                      className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-teal-200 px-4 py-3 text-sm font-bold text-slate-950 transition hover:bg-teal-300"
+                      className="button-secondary booking-download mt-4"
                     >
                       <Download className="h-4 w-4" />
                       Download boarding pass
