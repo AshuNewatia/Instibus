@@ -2,6 +2,7 @@ import pool from '@/lib/db';
 import { requireAdmin, adminFailure } from '@/lib/admin/auth';
 import { AdminError } from '@/lib/admin/validation';
 import { validateTripDate } from '@/lib/travel-date';
+import { assertNoScheduleConflict } from '@/lib/admin/scheduling';
 
 export async function POST(request: Request) {
   let client;
@@ -102,6 +103,15 @@ export async function POST(request: Request) {
          transit.bookings
        IN SHARE ROW EXCLUSIVE MODE`
     );
+
+    // The extra bus and driver must be free at this time on this date.
+    await assertNoScheduleConflict(client, {
+      busId: bus_id,
+      driverId: d_id,
+      deptTime: dept_time,
+      serviceDate: travel_date,
+      dayOfWeek: originalTrip.day_of_week,
+    });
 
     // Take passengers from the queue in order,
     // up to the capacity of the additional bus.

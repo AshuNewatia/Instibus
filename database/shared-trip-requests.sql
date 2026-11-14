@@ -46,4 +46,21 @@ ON transit.shared_trip_requests (
     departure_local
 );
 
+-- Run after shared-trip-requests.sql and dated-bookings.sql.
+-- Links an approved shared request to the dated trip created from it.
+
+ALTER TABLE transit.shared_trip_requests
+  ADD COLUMN IF NOT EXISTS trip_id INTEGER
+  REFERENCES public.trip_schedule(trip_id) ON DELETE SET NULL;
+
+-- One trip per request, and fast "which request made this trip" lookups.
+CREATE UNIQUE INDEX IF NOT EXISTS shared_requests_one_trip
+  ON transit.shared_trip_requests (trip_id) WHERE trip_id IS NOT NULL;
+
+-- Speeds up the bus/driver conflict check.
+CREATE INDEX IF NOT EXISTS trip_schedule_bus_idx    ON public.trip_schedule (bus_id);
+CREATE INDEX IF NOT EXISTS trip_schedule_driver_idx ON public.trip_schedule (d_id);
+
+
+
 COMMIT;

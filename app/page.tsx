@@ -32,6 +32,9 @@ export default function Home() {
   const [pass, setPass] = useState<BookingConfirmation | null>(null);
   const [open, setOpen] = useState(false);
   const [revision, refresh] = useState(0);
+  // A trip the user was sent to from Requested trips; opened once the trip list has reloaded.
+  const [pendingBook, setPendingBook] = useState<{ id: number; date: string } | null>(null);
+  const [bookNotice, setBookNotice] = useState('');
 
   useEffect(() => {
     const dateKey = () => new Intl.DateTimeFormat('en-CA', {timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
@@ -44,6 +47,23 @@ export default function Home() {
   const trips = useResource<Schedule[]>('/api/schedules', revision);
 
   const schedules = trips.data || [];
+
+  function bookTrip(id: number, date: string) {
+    setBookNotice('');
+    setTab('book');
+    setPendingBook({ id, date });
+    refresh((value) => value + 1); // make sure a just-approved trip is in the list
+  }
+
+  useEffect(() => {
+    if (!pendingBook || trips.loading) return;
+    const match = (trips.data || []).find(
+      (trip) => trip.id === pendingBook.id && trip.travel_date === pendingBook.date
+    );
+    if (match) select(match);
+    else setBookNotice('That trip is not open for booking yet. Trips open for booking 7 days ahead.');
+    setPendingBook(null);
+  }, [pendingBook, trips.loading, trips.data]);
 
   const filtered = schedules.filter(
     (trip) =>
@@ -110,8 +130,11 @@ export default function Home() {
                 />
               </div>
             )}
+            {bookNotice && (
+              <p role="status" className="bg-amber-100 p-3 text-center text-sm">{bookNotice}</p>
+            )}
             <div className="bg-slate-900">
-              <SharedRequests />
+              <SharedRequests onBookTrip={bookTrip} />
             </div>
           </>
         )}
@@ -124,7 +147,7 @@ export default function Home() {
         {/* Trip Requests */}
         {tab === 'requests' && (
   <div className="bg-slate-900">
-    <SharedRequests create />
+    <SharedRequests create onBookTrip={bookTrip} />
   </div>
 )}
         {/* Profile */}

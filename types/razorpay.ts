@@ -23,12 +23,16 @@ export interface RazorpayOptions {
   name: string;
   description: string;
   theme: { color: string };
+  prefill?: { name?: string };
   modal: { ondismiss: () => void };
   handler: (response: RazorpayResponse) => Promise<void>;
 }
 
 declare global {
   interface Window {
-    Razorpay?: new (options: RazorpayOptions) => { open(): void };
+    Razorpay?: new (options: RazorpayOptions) => {
+      open(): void;
+      on(event: 'payment.failed', callback: (response: { error?: { description?: string } }) => void): void;
+    };
   }
 }

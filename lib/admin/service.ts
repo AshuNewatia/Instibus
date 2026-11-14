@@ -3,6 +3,7 @@ import type { DatabaseClient } from '@/lib/db';
 import type { AdminResource } from '@/types/admin';
 import { adminSections } from './resources';
 import { AdminError, recordId, validateFields } from './validation';
+import { assertNoScheduleConflict } from './scheduling';
 
 type Pool = { connect(): Promise<DatabaseClient>; query: DatabaseClient['query'] };
 // No user-provided table names, column names or SQL fragments are accepted.
@@ -93,6 +94,17 @@ async function editService(client: DatabaseClient, resource: keyof typeof tables
       throw new AdminError('Available seats plus bookings exceed this bus capacity.', 409);
     if (Number(count.booked) > 0 && ['bus_id', 'route_id', 'day_of_week', 'dept_time'].some(key => String(existing?.[key]) !== String(fields[key])))
       throw new AdminError('Booked trips cannot change bus, route, day or departure. Create a new trip instead.', 409);
+    // A bus or driver may not run two trips at (nearly) the same time. Lock first so two admins can't both pass.
+    await client.query('LOCK TABLE public.trip_schedule IN SHARE ROW EXCLUSIVE MODE');
+    let serviceDate: string | null = null;
+    if (id) {
+      const { rows: [own] } = await client.query("SELECT to_char(service_date,'YYYY-MM-DD') AS service_date FROM public.trip_schedule WHERE trip_id = $1", [id]);
+      serviceDate = own?.service_date ?? null;
+    }
+    await assertNoScheduleConflict(client, {
+      busId: Number(fields.bus_id), driverId: Number(fields.d_id), deptTime: String(fields.dept_time),
+      serviceDate, dayOfWeek: String(fields.day_of_week), excludeTripId: id ?? undefined,
+    });
   }
   if (resource === 'buses' && id) {
     const { rows: [maximum] } = await client.query(`SELECT GREATEST(COALESCE((SELECT MAX(t.available_seats) FROM public.trip_schedule t WHERE t.bus_id=$1),0), COALESCE((SELECT MAX(x.booked) FROM (SELECT COUNT(*) AS booked FROM transit.bookings b JOIN public.trip_schedule t USING(trip_id) WHERE t.bus_id=$1 AND b.travel_date IS NOT NULL GROUP BY b.trip_id,b.travel_date) x),0)) AS allocated`, [id]);

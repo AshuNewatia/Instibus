@@ -15,14 +15,18 @@ type RequestRow = {
   status: string;
   reserved_seats: number;
   my_seats: number;
+  trip_id: number | null;
 };
 
 interface SharedRequestsProps {
   create?: boolean;
+  // Opens the normal booking flow for a real trip (switches to the Book tab).
+  onBookTrip?: (tripId: number, travelDate: string) => void;
 }
 
 export default function SharedRequests({
   create = false,
+  onBookTrip,
 }: SharedRequestsProps) {
   const [revision, refresh] = useState(0);
 
@@ -77,6 +81,21 @@ export default function SharedRequests({
       const result = await response.json();
 
       if (!response.ok) {
+        // A real trip already runs near that time: take the user to book it.
+        if (result.existing_trip && onBookTrip) {
+          setMessage(
+            (result.error || 'A trip already exists near that time.') +
+              ' Opening it now.'
+          );
+
+          onBookTrip(
+            Number(result.existing_trip.trip_id),
+            String(result.existing_trip.travel_date)
+          );
+
+          return;
+        }
+
         if (result.existing_id) {
           setTarget(String(result.existing_id));
 
@@ -264,7 +283,32 @@ export default function SharedRequests({
               {' '}requested
             </p>
 
-            {item.my_seats > 0 ? (
+            {item.status === 'Approved' && item.trip_id ? (
+              <div className="mt-4 space-y-3">
+                <p className="rounded-lg bg-green-400/10 p-3 text-sm font-bold text-green-300">
+                  Approved. This is now a scheduled trip you can book.
+                  {item.my_seats > 0 &&
+                    ` You asked for ${item.my_seats} ${
+                      item.my_seats === 1 ? 'seat' : 'seats'
+                    } — confirm by booking.`}
+                </p>
+
+                {onBookTrip && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onBookTrip(
+                        Number(item.trip_id),
+                        item.departure_local.slice(0, 10)
+                      )
+                    }
+                    className="rounded-lg bg-teal-200 px-4 py-2 font-bold text-slate-900 transition hover:bg-teal-300"
+                  >
+                    Book a seat
+                  </button>
+                )}
+              </div>
+            ) : item.my_seats > 0 ? (
               <p className="mt-4 rounded-lg bg-teal-400/10 p-3 text-sm font-bold text-teal-200">
                 You reserved {item.my_seats}{' '}
                 {item.my_seats === 1 ? 'seat' : 'seats'}

@@ -1,7 +1,8 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { SubmitEvent } from 'react';
 import type { BookingConfirmation, Passenger, Schedule } from '@/types/transit';
+import '@/types/razorpay'; // declares window.Razorpay
 
 interface PaymentModalProps {
   bus: Schedule;
@@ -11,34 +12,105 @@ interface PaymentModalProps {
   onWaitlisted: () => void;
 }
 
+function loadCheckout(): Promise<void> {
+  if (window.Razorpay) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    script.onload = () => resolve();
+    script.onerror = () => reject(new Error('Could not load the payment window. Check your connection.'));
+    document.body.appendChild(script);
+  });
+}
+
 export default function PaymentModal({ bus, user, onClose, onSuccess, onWaitlisted }: PaymentModalProps) {
-  const [seats, setSeats] = useState<string | number>(1);
+  const full = bus.available_seats <= 0;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  async function submit(event: SubmitEvent<HTMLFormElement>) {
+  const [charged, setCharged] = useState(false); // payment was taken; never offer a second payment
+  const started = useRef(false);
+  const finished = useRef(false); // true once payment succeeded, so dismiss never shows an error
+
+  // Waitlist: no payment, just join.
+  async function joinWaitlist(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    setBusy(true);
-    setError('');
+    setBusy(true); setError('');
     try {
-      const res = await fetch(bus.available_seats <= 0 ? '/api/waitlist' : '/api/bookings', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ schedule_id: bus.id, seat_count: Number(seats), travel_date: bus.travel_date }) });
-      const data: BookingConfirmation & { error?: string } = await res.json();
+      const res = await fetch('/api/waitlist', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ schedule_id: bus.id, seat_count: 1, travel_date: bus.travel_date }) });
+      const data: { error?: string } = await res.json();
       if (!res.ok) throw new Error(data.error);
-      if (bus.available_seats <= 0) onWaitlisted(); else onSuccess(data);
-    } catch (err) { setError(err instanceof Error ? err.message : 'Could not reserve seats.'); }
+      onWaitlisted();
+    } catch (err) { setError(err instanceof Error ? err.message : 'Could not join the waitlist.'); }
     finally { setBusy(false); }
   }
-  return <div role="dialog" aria-modal="true" aria-label="Reserve seats" className="fixed inset-0 z-50 grid place-items-center bg-slate-950/50 p-4">
-    <form onSubmit={submit} className="w-full max-w-md space-y-4 rounded-2xl bg-white p-6">
-      <h2 className="text-2xl font-black">{bus.available_seats <= 0 ? 'Join waitlist' : 'Reserve seats'}</h2>
-      <p>{bus.route_from} → {bus.route_to}<br/>{bus.travel_date} · {bus.day_of_week} · {bus.departure_time.slice(0,5)} · {bus.bus_number}</p>
-      <p className="rounded-lg bg-teal-50 p-3">{user ? user.user_name + ' · ' + user.roll_no : 'Passenger unavailable'}</p>
-      {bus.available_seats > 0 && <label className="block">Seats<input className="ml-3 w-16 rounded border p-1" type="number" min="1" max={Math.min(5,bus.available_seats)} required value={seats} onChange={e => setSeats(e.target.value)} /></label>}
-      {bus.available_seats <= 0 && <p className="rounded-lg bg-amber-50 p-3 text-sm">One place per passenger. No payment is required now. If another bus is activated, check My Bookings to pay for your assigned seat.</p>}
-      {bus.available_seats > 0 && <p>Fare for this reservation <strong>₹{(Number(bus.fare) * Number(seats)).toFixed(2)}</strong></p>}
+
+  // Seat available: create an order (no booking yet), open Razorpay, confirm only after payment.
+  async function startPayment() {
+    setBusy(true); setError(''); finished.current = false;
+    try {
+      await loadCheckout();
+      const res = await fetch('/api/payments/create-order', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ schedule_id: bus.id, travel_date: bus.travel_date }) });
+      const order = await res.json();
+      if (!res.ok) throw new Error(order.error ?? 'Could not start payment.');
+
+      const checkout = new window.Razorpay!({
+        key: order.key_id, amount: order.amount, currency: order.currency, order_id: order.order_id,
+        name: 'Instibus', description: `${bus.route_from} → ${bus.route_to}, ${bus.travel_date}`,
+        prefill: { name: user?.user_name }, theme: { color: '#2dd4bf' },
+        handler: async (response) => {
+          finished.current = true; setCharged(true);
+          try {
+            const vr = await fetch('/api/payments/verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(response) });
+            const data: BookingConfirmation & { error?: string } = await vr.json();
+            if (!vr.ok) throw new Error(data.error);
+            onSuccess(data);
+          } catch (err) {
+            setError(err instanceof Error && err.message ? err.message
+              : 'Payment went through but we could not confirm it. Do not pay again; check My Bookings or contact support.');
+            setCharged(true);
+            setBusy(false);
+          }
+        },
+        modal: { ondismiss: () => { if (finished.current) return; setBusy(false); setError('Payment was not completed. No booking was made.'); } },
+      });
+      checkout.on('payment.failed', (r) => { setBusy(false); setError((r.error?.description ?? 'Payment failed') + '. No booking was made.'); });
+      checkout.open();
+    } catch (err) { setError(err instanceof Error ? err.message : 'Could not start payment.'); setBusy(false); }
+  }
+
+  // "Book ticket" -> Razorpay opens immediately.
+  useEffect(() => {
+    if (!full && user && !started.current) { started.current = true; void startPayment(); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const summary = <>
+    <p>{bus.route_from} → {bus.route_to}<br />{bus.travel_date} · {bus.day_of_week} · {bus.departure_time.slice(0, 5)} · {bus.bus_number}</p>
+    <p className="rounded-lg bg-teal-50 p-3">{user ? user.user_name + ' · ' + user.roll_no : 'Passenger unavailable'}</p>
+  </>;
+
+  if (full) return <div role="dialog" aria-modal="true" aria-label="Join waitlist" className="fixed inset-0 z-50 grid place-items-center bg-slate-950/50 p-4">
+    <form onSubmit={joinWaitlist} className="w-full max-w-md space-y-4 rounded-2xl bg-white p-6">
+      <h2 className="text-2xl font-black">Join waitlist</h2>
+      {summary}
+      <p className="rounded-lg bg-amber-50 p-3 text-sm">This bus is full. One place per passenger. No payment is required now; if a seat or another bus becomes available you can pay for it from My Bookings.</p>
       {error && <p role="alert">{error}</p>}
       <div className="flex gap-3"><button type="button" disabled={busy} onClick={onClose}>Close</button>
-        <button disabled={busy || !user} className="rounded-lg bg-teal-400 px-4 py-2 font-bold disabled:opacity-40">{busy ? 'Reserving…' : bus.available_seats <= 0 ? 'Join waitlist' : 'Confirm reservation'}</button></div>
+        <button disabled={busy || !user} className="rounded-lg bg-teal-400 px-4 py-2 font-bold disabled:opacity-40">{busy ? 'Joining…' : 'Join waitlist'}</button></div>
     </form>
+  </div>;
+
+  return <div role="dialog" aria-modal="true" aria-label="Book ticket" className="fixed inset-0 z-50 grid place-items-center bg-slate-950/50 p-4">
+    <div className="w-full max-w-md space-y-4 rounded-2xl bg-white p-6">
+      <h2 className="text-2xl font-black">Book ticket</h2>
+      {summary}
+      <p>One seat per passenger. Fare <strong>₹{Number(bus.fare).toFixed(2)}</strong></p>
+      {busy && !error && <p aria-live="polite">Opening payment…</p>}
+      {error && <p role="alert">{error}</p>}
+      <div className="flex gap-3"><button type="button" onClick={onClose}>Close</button>
+        {!busy && !charged && <button type="button" disabled={!user} onClick={startPayment} className="rounded-lg bg-teal-400 px-4 py-2 font-bold disabled:opacity-40">{error ? 'Try payment again' : 'Pay now'}</button>}</div>
+    </div>
   </div>;
 }
