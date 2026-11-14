@@ -1,7 +1,4 @@
-
-import ErrorNotice from '@/components/ErrorNotice';
 import Developers from '@/components/Developers';
-import ThemeToggle from '@/components/ThemeToggle';
 
 import {
   ArrowRight,
@@ -54,19 +51,6 @@ function GoogleLogo() {
   );
 }
 
-function TileArtwork() {
-  const backgrounds = ['var(--bg)', 'var(--accent-soft)', 'var(--sage)'];
-  return <svg viewBox="0 0 360 480" preserveAspectRatio="xMidYMid slice" aria-hidden="true" className="tile-artwork">
-    {Array.from({ length: 12 }, (_, index) => <g key={index} transform={`translate(${(index % 3) * 120} ${Math.floor(index / 3) * 120})`}>
-      <rect width="120" height="120" fill={backgrounds[index % 3]} />
-      <g transform={`rotate(${(index % 4) * 90} 60 60)`}>
-        <path d="M0 0H120A120 120 0 0 1 0 120Z" fill={[2, 7, 10].includes(index) ? 'var(--accent)' : backgrounds[(index + 1) % 3]} />
-        {index % 3 === 1 && <path d="M0 0H60A60 60 0 0 1 0 60Z" fill="var(--surface)" />}
-      </g>
-    </g>)}
-  </svg>;
-}
-
 interface LoginPageProps {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }
@@ -77,34 +61,133 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
     ? ERRORS[error as keyof typeof ERRORS] : undefined;
 
   return (
-    <main className="login-page">
-      <div className="login-split">
-        <section className="login-form-side">
-          <header className="login-brand">
-            <div className="brand-lockup"><span className="brand-mark"><Bus size={24} aria-hidden="true" /></span><span><strong>InstiBus Transit</strong><small>IIT Indore campus transport</small></span></div>
-            <ThemeToggle />
-          </header>
-          <section aria-labelledby="sign-in-title" className="login-form">
-            <span className="status-badge">Student portal</span>
-            <h1 id="sign-in-title">Welcome back</h1>
-            <p>Sign in with your institute Google account to access InstiBus.</p>
-            {message && <ErrorNotice className="notice-error">{message}</ErrorNotice>}
-            <a href="/api/auth/google" className="google-signin"><GoogleLogo />Continue with Google<ArrowRight size={18} aria-hidden="true" /></a>
-            <div className="login-trust"><ShieldCheck size={20} aria-hidden="true" /><p>Only <strong>@iiti.ac.in</strong> accounts can sign in. We read your name and email, nothing else.</p></div>
-            <div className="login-support">
-              <p className="eyebrow">Your campus, connected</p>
-              <h2>Your next ride starts here.</h2>
-              <p>Find campus routes, reserve your seat, and keep track of your journeys in one place.</p>
-              <div className="login-benefits">
-                <div><CalendarDays size={20} aria-hidden="true" /><span><strong>Weekly schedules</strong><small>Find a departure that works for you.</small></span></div>
-                <div><Ticket size={20} aria-hidden="true" /><span><strong>Your bookings</strong><small>Access your reserved seats in one place.</small></span></div>
-              </div>
-            </div>
-            <p className="login-service">IIT Indore campus shuttle service</p>
-          </section>
-        </section>
-        <aside className="login-art"><TileArtwork /></aside>
+    <main className="min-h-screen bg-slate-900 text-white">
+      {/* Top strip */}
+      <div className="flex justify-between bg-slate-950 px-4 py-1.5 text-[10px] font-bold tracking-wider text-teal-300 sm:px-6 sm:text-xs">
+        <span>CAMPUS TRANSIT &amp; LOGISTICS SERVICES</span>
+
+        <span className="hidden sm:inline">
+          IIT INDORE STUDENT PORTAL
+        </span>
       </div>
+
+      {/* Header */}
+      <header className="border-b border-slate-700 bg-slate-900">
+        <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-4 sm:px-6">
+          <span className="rounded-lg bg-[#99f6e4] p-2.5 text-slate-950">
+            <Bus className="h-6 w-6" />
+          </span>
+
+          <div>
+            <p className="text-lg font-extrabold leading-tight tracking-tight">
+              INSTIBUS TRANSIT
+            </p>
+
+            <p className="text-[10px] font-medium uppercase tracking-wide text-slate-400">
+              IIT Indore campus transport
+            </p>
+          </div>
+        </div>
+      </header>
+
+      <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-12 sm:px-6 lg:min-h-[calc(100vh-110px)] lg:grid-cols-2 lg:gap-20 lg:py-16">
+        {/* Introduction */}
+        <section>
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-teal-300">
+            Your campus, connected
+          </p>
+
+          <h1 className="mt-4 max-w-lg text-4xl font-black leading-tight tracking-tight sm:text-5xl">
+            Your next ride starts here.
+          </h1>
+
+          <p className="mt-4 max-w-lg text-base leading-7 text-slate-300">
+            Find campus routes, reserve your seat, and keep track of your
+            journeys in one place.
+          </p>
+
+          <div className="mt-8 grid gap-3 sm:grid-cols-2">
+            <div className="rounded-2xl border border-slate-700 bg-slate-800 p-4 shadow-sm">
+              <CalendarDays className="h-5 w-5 text-teal-300" />
+
+              <p className="mt-3 text-sm font-bold">
+                Weekly schedules
+              </p>
+
+              <p className="mt-1 text-xs leading-5 text-slate-400">
+                Find a departure that works for you.
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-slate-700 bg-slate-800 p-4 shadow-sm">
+              <Ticket className="h-5 w-5 text-teal-300" />
+
+              <p className="mt-3 text-sm font-bold">
+                Your bookings
+              </p>
+
+              <p className="mt-1 text-xs leading-5 text-slate-400">
+                Access your reserved seats in one place.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* Sign-in card */}
+        <section
+          aria-labelledby="sign-in-title"
+          className="w-full max-w-md justify-self-center rounded-2xl border border-slate-700 bg-slate-800 p-6 shadow-sm sm:p-9"
+        >
+          <span className="inline-flex rounded-full border border-teal-700 bg-teal-950 px-3 py-1 text-xs font-bold text-teal-200">
+            Student portal
+          </span>
+
+          <h2
+            id="sign-in-title"
+            className="mt-5 text-3xl font-black tracking-tight"
+          >
+            Welcome back
+          </h2>
+
+          <p className="mt-2 text-sm leading-6 text-slate-300">
+            Sign in with your institute Google account to access InstiBus.
+          </p>
+
+          {message && (
+            <p
+              role="alert"
+              className="mt-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800"
+            >
+              {message}
+            </p>
+          )}
+
+          <a
+            href="/api/auth/google"
+            className="mt-8 flex w-full items-center justify-center gap-3 rounded-xl border border-slate-600 bg-slate-900 px-5 py-3.5 text-sm font-bold text-white shadow-sm transition hover:border-teal-400 hover:bg-slate-700 focus:outline-none focus-visible:ring-4 focus-visible:ring-teal-800"
+          >
+            <GoogleLogo />
+
+            Continue with Google
+
+            <ArrowRight className="h-4 w-4 text-slate-400" />
+          </a>
+
+          <div className="mt-6 flex items-start gap-3 rounded-xl bg-slate-900 p-4 text-xs leading-5 text-slate-300">
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-teal-300" />
+
+            <span>
+              Only <strong>@iiti.ac.in</strong> accounts can sign in.
+              We read your name and email, nothing else.
+            </span>
+          </div>
+
+          <p className="mt-6 text-center text-xs text-slate-400">
+            IIT Indore campus shuttle service
+          </p>
+        </section>
+      </div>
+
       <Developers />
     </main>
   );

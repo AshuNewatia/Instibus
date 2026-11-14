@@ -1,14 +1,9 @@
 'use client';
-import ErrorNotice from '@/components/ErrorNotice';
-
 
 import {
   useEffect,
   useState,
 } from 'react';
-
-import StatusBadge from './StatusBadge';
-import LoadingState from './LoadingState';
 
 import { useResource } from '@/lib/useResource';
 
@@ -112,20 +107,20 @@ export default function SharedRequests({
   }
 
   const field =
-    'mt-1 w-full rounded-control border border-line-strong bg-canvas px-3 py-2 text-ink';
+    'mt-1 w-full rounded-lg border border-slate-600 bg-slate-900 px-3 py-2 text-white';
 
   return (
-    <section className="shared-requests mx-auto max-w-7xl px-4 py-10 text-ink">
+    <section className="mx-auto max-w-7xl px-4 py-10 text-white">
       <div>
-        <p className="text-sm font-medium uppercase tracking-sign text-accent">
+        <p className="text-xs font-bold uppercase tracking-[0.18em] text-teal-300">
           Community requests
         </p>
 
-        <h2 className="mt-2 text-2xl ">
+        <h2 className="mt-2 text-2xl font-black">
           Requested trips
         </h2>
 
-        <p className="mt-2 font-mono text-base text-muted">
+        <p className="mt-2 text-sm text-slate-300">
           Join a request without paying. A request is not a
           confirmed bus booking.
         </p>
@@ -133,7 +128,7 @@ export default function SharedRequests({
 
       {create && (
         <form
-          className="request-create-form my-6 grid gap-5 sm:grid-cols-2"
+          className="my-6 grid gap-4 rounded-2xl border border-slate-700 bg-slate-800 p-5 sm:grid-cols-2"
           onSubmit={(event) => {
             event.preventDefault();
 
@@ -148,7 +143,7 @@ export default function SharedRequests({
             });
           }}
         >
-          <label className="text-base font-medium">
+          <label className="text-sm font-semibold">
             Pickup
 
             <input
@@ -160,7 +155,7 @@ export default function SharedRequests({
             />
           </label>
 
-          <label className="text-base font-medium">
+          <label className="text-sm font-semibold">
             Drop
 
             <input
@@ -172,7 +167,7 @@ export default function SharedRequests({
             />
           </label>
 
-          <label className="text-base font-medium">
+          <label className="text-sm font-semibold">
             Date and time — India time
 
             <input
@@ -183,7 +178,7 @@ export default function SharedRequests({
             />
           </label>
 
-          <label className="text-base font-medium">
+          <label className="text-sm font-semibold">
             Number of seats
 
             <input
@@ -200,7 +195,7 @@ export default function SharedRequests({
           <button
             type="submit"
             disabled={busy}
-            className="button-primary sm:col-span-2"
+            className="rounded-xl bg-teal-200 px-4 py-3 font-bold text-slate-900 transition hover:bg-teal-300 disabled:opacity-50 sm:col-span-2"
           >
             {busy
               ? 'Submitting…'
@@ -212,65 +207,72 @@ export default function SharedRequests({
       {message && (
         <p
           role="status"
-          className="my-4 rounded-control bg-subtle p-3 text-base"
+          className="my-4 rounded-xl bg-slate-700 p-3 text-sm"
         >
           {message}
         </p>
       )}
 
       {error && (
-        <ErrorNotice className="my-4 text-base">
+        <p
+          role="alert"
+          className="my-4 text-sm text-red-300"
+        >
           {error}
-        </ErrorNotice>
+        </p>
       )}
 
       {loading && (
-        <LoadingState label="Loading requests…" compact />
+        <p className="my-4 text-sm text-slate-300">
+          Loading requests…
+        </p>
       )}
 
-      <div className="request-list mt-5">
+      <div className="mt-5 grid gap-4 md:grid-cols-2">
         {data?.map((item) => (
           <article
             key={item.id}
             id={'shared-request-' + item.id}
-            className={`request-row ${
+            className={`rounded-2xl border bg-slate-800 p-5 ${
               target === String(item.id)
-                ? 'border-accent ring-2 ring-accent'
-                : 'border-line'
+                ? 'border-teal-300 ring-2 ring-teal-300'
+                : 'border-slate-700'
             }`}
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-sm font-medium text-accent">
+              <p className="text-xs font-bold text-teal-200">
                 REQUEST #{item.id}
               </p>
 
-              <StatusBadge status={item.status} />
+              <span className="rounded-full bg-slate-700 px-3 py-1 text-xs font-semibold text-slate-200">
+                {item.status}
+              </span>
             </div>
 
-            <h3 className="mt-3 text-lg ">
+            <h3 className="mt-3 text-lg font-bold">
               {item.origin} → {item.destination}
             </h3>
 
-            <p className="mt-2 font-mono text-base text-muted">
+            <p className="mt-2 text-sm text-slate-300">
               {item.departure_local.replace('T', ' · ')}
               {' '}IST
             </p>
 
-            <p className="mt-2 font-mono text-base text-muted">
+            <p className="mt-2 text-sm font-semibold text-amber-300">
               {item.reserved_seats}{' '}
               {item.reserved_seats === 1 ? 'seat' : 'seats'}
               {' '}requested
             </p>
 
             {item.my_seats > 0 ? (
-              <p className="mt-4 rounded-control bg-signal-soft p-3 text-base font-medium text-accent">
+              <p className="mt-4 rounded-lg bg-teal-400/10 p-3 text-sm font-bold text-teal-200">
                 You reserved {item.my_seats}{' '}
                 {item.my_seats === 1 ? 'seat' : 'seats'}
                 {' '}on this request.
               </p>
             ) : item.status === 'Pending' ? (
               <div className="mt-4 flex items-end gap-3">
-                <label className="w-24 text-sm font-medium">
+                <label className="w-24 text-xs font-semibold">
                   Seats
 
                   <input
@@ -304,13 +306,13 @@ export default function SharedRequests({
                         seatCounts[String(item.id)] ?? 1,
                     })
                   }
-                  className="button-secondary"
+                  className="rounded-lg bg-teal-200 px-4 py-2 font-bold text-slate-900 transition hover:bg-teal-300 disabled:opacity-50"
                 >
                   Reserve on request
                 </button>
               </div>
             ) : (
-              <p className="mt-4 text-base text-muted">
+              <p className="mt-4 text-sm text-slate-400">
                 This request is no longer open.
               </p>
             )}
@@ -319,12 +321,12 @@ export default function SharedRequests({
       </div>
 
       {data?.length === 0 && (
-        <div className="mt-5 rounded-panel border border-dashed border-line bg-surface p-8 text-center">
-          <p className="font-medium">
+        <div className="mt-5 rounded-2xl border border-dashed border-slate-700 bg-slate-800/60 p-8 text-center">
+          <p className="font-semibold">
             No upcoming requests yet
           </p>
 
-          <p className="mt-2 font-mono text-base text-muted">
+          <p className="mt-2 text-sm text-slate-400">
             Create a request for a different trip time.
           </p>
         </div>
