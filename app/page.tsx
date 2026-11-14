@@ -1,4 +1,6 @@
 'use client';
+import ErrorNotice from '@/components/ErrorNotice';
+
 
 import { useEffect, useState } from 'react';
 
@@ -6,7 +8,6 @@ import Header from '@/components/Header';
 import Hero from '@/components/Hero';
 import WeeklySchedule from '@/components/WeeklySchedule';
 import UserDashboard from '@/components/UserDashboard';
-import RequestBus from '@/components/RequestBus';
 import PaymentModal from '@/components/PaymentModal';
 import BoardingPass from '@/components/BoardingPass';
 import AllSchedulesModal from '@/components/AllSchedulesModal';
@@ -52,7 +53,7 @@ export default function Home() {
   );
 
   return (
-    <div className="min-h-screen bg-[#dfe9ed] text-slate-950">
+    <div className="min-h-screen bg-canvas text-ink">
       <Header
         activeTab={tab}
         setActiveTab={setTab}
@@ -62,12 +63,9 @@ export default function Home() {
 
       <main>
         {passenger.error && (
-          <p
-            role="alert"
-            className="bg-teal-100 p-3 text-center"
-          >
+          <ErrorNotice className="p-3 text-center">
             {passenger.error}
-          </p>
+          </ErrorNotice>
         )}
 
         {/* Book Trip */}
@@ -88,10 +86,7 @@ export default function Home() {
             />
 
             {trips.error ? (
-              <p
-                role="alert"
-                className="py-8 text-center"
-              >
+              <ErrorNotice className="py-8 text-center">
                 {trips.error}{' '}
 
                 <button
@@ -100,9 +95,9 @@ export default function Home() {
                 >
                   Retry
                 </button>
-              </p>
+              </ErrorNotice>
             ) : (
-              <div className="bg-slate-900">
+              <div className="bg-canvas">
                 <WeeklySchedule
                   schedules={filtered}
                   loading={trips.loading}
@@ -110,7 +105,7 @@ export default function Home() {
                 />
               </div>
             )}
-            <div className="bg-slate-900">
+            <div className="bg-canvas">
               <SharedRequests />
             </div>
           </>
@@ -123,7 +118,7 @@ export default function Home() {
 
         {/* Trip Requests */}
         {tab === 'requests' && (
-  <div className="bg-slate-900">
+  <div className="bg-canvas">
     <SharedRequests create />
   </div>
 )}

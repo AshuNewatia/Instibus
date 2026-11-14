@@ -1,6 +1,10 @@
 'use client';
+import ErrorNotice from '@/components/ErrorNotice';
+
 
 import { useState } from 'react';
+import StatusBadge from '../StatusBadge';
+import LoadingState from '../LoadingState';
 
 import { useResource } from '@/lib/useResource';
 
@@ -96,17 +100,17 @@ export default function SharedRequestDemand({
   }
 
   return (
-    <div className="mb-6 rounded-2xl border border-teal-200 bg-teal-50 p-5">
+    <div className="admin-demand mb-6">
       <div>
-        <p className="text-xs font-bold uppercase tracking-[0.18em] text-teal-700">
+        <p className="text-sm font-medium uppercase tracking-sign text-accent">
           Passenger demand
         </p>
 
-        <h3 className="mt-1 text-lg font-black text-slate-900">
+        <h3 className="mt-1 text-lg  text-ink">
           Shared trip requests
         </h3>
 
-        <p className="mt-1 text-sm text-slate-600">
+        <p className="mt-1 text-base text-muted">
           Total seats represent unpaid requests, not confirmed
           bus bookings.
         </p>
@@ -115,40 +119,32 @@ export default function SharedRequestDemand({
       {message && (
         <p
           role="status"
-          className="mt-4 rounded-lg bg-green-100 p-3 text-sm font-semibold text-green-800"
+          className="mt-4 rounded-control bg-success-soft p-3 text-base font-medium text-success"
         >
           {message}
         </p>
       )}
 
       {actionError && (
-        <p
-          role="alert"
-          className="mt-4 rounded-lg bg-red-100 p-3 text-sm text-red-800"
-        >
+        <ErrorNotice className="mt-4 rounded-control p-3 text-base">
           {actionError}
-        </p>
+        </ErrorNotice>
       )}
 
       {loading && (
-        <p className="mt-4 text-sm text-slate-600">
-          Loading shared requests…
-        </p>
+        <LoadingState label="Loading shared requests…" compact />
       )}
 
       {error && (
-        <p
-          role="alert"
-          className="mt-4 text-sm text-red-700"
-        >
+        <ErrorNotice className="mt-4 text-base">
           {error}
-        </p>
+        </ErrorNotice>
       )}
 
-      <div className="mt-4 overflow-x-auto">
-        <table className="w-full text-left text-sm">
+      <div className="admin-table-scroll mt-4">
+        <table className="w-full text-left text-base">
           <thead>
-            <tr className="border-b border-teal-200 text-slate-600">
+            <tr className="border-b border-accent text-muted">
               <th className="whitespace-nowrap p-2">
                 ID
               </th>
@@ -187,7 +183,7 @@ export default function SharedRequestDemand({
               return (
                 <tr
                   key={request.id}
-                  className="border-b border-teal-100"
+                  className="border-b border-accent"
                 >
                   <td className="p-2">
                     {request.id}
@@ -207,22 +203,12 @@ export default function SharedRequestDemand({
                     {request.user_name}
                   </td>
 
-                  <td className="p-2 font-bold text-teal-800">
+                  <td className="p-2 font-medium text-accent">
                     {request.reserved_seats}
                   </td>
 
                   <td className="p-2">
-                    <span
-                      className={`inline-flex rounded-full px-3 py-1 text-xs font-bold ${
-                        request.status === 'Approved'
-                          ? 'bg-green-100 text-green-800'
-                          : request.status === 'Rejected'
-                            ? 'bg-red-100 text-red-800'
-                            : 'bg-amber-100 text-amber-800'
-                      }`}
-                    >
-                      {request.status}
-                    </span>
+                    <StatusBadge status={request.status} />
                   </td>
 
                   <td className="whitespace-nowrap p-2">
@@ -237,7 +223,7 @@ export default function SharedRequestDemand({
                               'approve'
                             )
                           }
-                          className="rounded-lg bg-teal-700 px-3 py-2 text-xs font-bold text-white transition hover:bg-teal-800 disabled:opacity-50"
+                          className="button-secondary"
                         >
                           {isBusy
                             ? 'Saving…'
@@ -253,13 +239,13 @@ export default function SharedRequestDemand({
                               'reject'
                             )
                           }
-                          className="rounded-lg border border-red-300 bg-white px-3 py-2 text-xs font-bold text-red-700 transition hover:bg-red-50 disabled:opacity-50"
+                          className="rounded-control border border-danger bg-surface px-3 py-2 text-sm font-medium text-danger transition hover:bg-danger-soft disabled:opacity-50"
                         >
                           Reject
                         </button>
                       </div>
                     ) : (
-                      <span className="text-xs text-slate-500">
+                      <span className="text-sm text-muted">
                         Reviewed
                       </span>
                     )}
@@ -272,7 +258,7 @@ export default function SharedRequestDemand({
       </div>
 
       {data?.length === 0 && (
-        <p className="mt-4 text-sm text-slate-600">
+        <p className="mt-4 text-base text-muted">
           No shared trip requests yet.
         </p>
       )}
