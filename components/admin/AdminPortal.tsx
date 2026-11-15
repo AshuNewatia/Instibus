@@ -16,7 +16,7 @@ const columnLabels: Record<string, string> = {
   route_id: 'Route ID', trip_id: 'Trip ID', user_id: 'Passenger ID', user_name: 'Passenger', booking_id: 'Booking ID',
   payment_id: 'Payment ID', request_id: 'Request ID', waitlist_id: 'Waitlist ID', dept_time: 'Departure', day_of_week: 'Day',
   travel_date: 'Travel date', service_date: 'Service date', available_seats: 'Schedule seats', req_location: 'Pickup', total_req: 'Passengers', date_and_time: 'Requested time',
-  queue_no: 'Queue', waiting_count: 'Waiting passengers', fare: 'Fare (INR)', paid: 'Paid (INR)', amount: 'Amount (INR)', stop_id: 'Stop ID',
+  queue_no: 'Queue', cancellation_id: 'Cancellation ID', cancelled_at: 'Cancelled at (IST)', amount_paid: 'Paid (INR)', refund_status: 'Refund', waiting_count: 'Waiting passengers', fare: 'Fare (INR)', paid: 'Paid (INR)', amount: 'Amount (INR)', stop_id: 'Stop ID',
 };
 const display = (value: unknown) => value == null ? '—' : String(value);
 
@@ -135,7 +135,7 @@ export default function AdminPortal({ admin }: { admin: AdminIdentity }) {
 )}
       <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:p-6">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-xl font-extrabold">{definition.label}</h2>
-          <p className="mt-1 max-w-2xl text-xs text-slate-500">{resource === 'requests' ? 'Shared requests (top): approving creates a bookable trip. The table below is the older per-trip request list: approval there only records a decision.' : resource === 'waitlist' ? 'See the waiting count for each trip. Activate another bus from the Schedules section; seats are assigned in queue order.' : definition.fields ? 'Create, edit or delete service records. Records in use cannot be deleted.' : 'Read-only records. No charges or refunds can be initiated here.'}</p></div>
+          <p className="mt-1 max-w-2xl text-xs text-slate-500">{resource === 'requests' ? 'Shared requests (top): approving creates a bookable trip. The table below is the older per-trip request list: approval there only records a decision.' : resource === 'waitlist' ? 'See the waiting count for each trip. Activate another bus from the Schedules section; seats are assigned in queue order.' : definition.fields ? 'Create, edit or delete service records. Records in use cannot be deleted.' : resource === 'cancellations' ? 'Cancelled bookings. “pending” means the passenger had paid; no refund has been issued by the app.' : 'Read-only records. No charges or refunds can be initiated here.'}</p></div>
           <div className="flex gap-2"><button aria-label="Refresh records" disabled={busy} onClick={() => refresh(value => value + 1)} className="rounded-lg border p-2"><RefreshCw size={18} /></button>
             {definition.fields && resource !== 'waitlist' && <button disabled={busy} onClick={() => { setEditor({ row: null }); setError(''); }} className="flex items-center gap-2 rounded-lg bg-teal-700 px-3 py-2 text-sm font-bold text-white"><Plus size={16} /> Add</button>}</div>
         </div>

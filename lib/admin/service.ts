@@ -31,6 +31,11 @@ const lists: Record<AdminResource, string> = {
   payments: `SELECT p.payment_id, p.booking_id, p.amount, u.user_name, b.trip_id
     FROM transit.payments p JOIN transit.bookings b USING(booking_id)
     JOIN public."User" u USING(user_id) ORDER BY p.payment_id DESC`,
+  cancellations: `SELECT c.cancellation_id, c.booking_id, c.user_id, u.user_name, c.trip_id,
+    to_char(c.travel_date,'YYYY-MM-DD') AS travel_date,
+    to_char(c.cancelled_at AT TIME ZONE 'Asia/Kolkata','YYYY-MM-DD HH24:MI') AS cancelled_at,
+    c.amount_paid, c.refund_status
+    FROM transit.cancelled_bookings c JOIN public."User" u USING(user_id) ORDER BY c.cancellation_id DESC`,
   requests: `SELECT q.request_id, q.req_location, q.total_req, q.date_and_time, q.status, q.trip_id,
     u.user_name, r.origin, r.destination FROM public.request q
     JOIN public."User" u USING(user_id) JOIN public.trip_schedule t USING(trip_id)

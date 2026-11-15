@@ -141,7 +141,12 @@ export default function Home() {
 
         {/* My Bookings */}
         {tab === 'dashboard' && (
-          <UserDashboard user={passenger.data} />
+          <UserDashboard
+            user={passenger.data}
+            refreshKey={revision}
+            onPaySeat={select}
+            onChanged={() => refresh((value) => value + 1)}
+          />
         )}
 
         {/* Trip Requests */}

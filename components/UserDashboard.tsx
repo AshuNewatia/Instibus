@@ -19,24 +19,52 @@ import { useResource } from '../lib/useResource';
 import type {
   Booking,
   Passenger,
+  Schedule,
 } from '@/types/transit';
 
 interface WaitlistEntry {
   travel_date: string | null;
   waitlist_id: number;
-  queue_no: number;
+  schedule_id: number;
   origin: string;
   destination: string;
   day_of_week: string;
   dept_time: string;
+  bus_number: string;
+  fare: number | string;
+  // Free seats right now. Any waitlisted passenger may pay for one; the first to pay gets it.
+  open_seats: number;
+  waiting_count: number;
+}
+
+interface UserDashboardProps {
+  user?: Passenger;
+  // Bumped by the page after a payment so this list reloads.
+  refreshKey?: number;
+  // Opens the normal payment dialog for a seat that has opened up on a waitlisted trip.
+  onPaySeat?: (trip: Schedule) => void;
+  // Called after a booking is cancelled so the timetable can reload too.
+  onChanged?: () => void;
+}
+
+// A trip that has not departed yet (India time). Used only to decide whether to show Cancel;
+// the server enforces the rule.
+function hasNotDeparted(date: string | null, time: string | undefined) {
+  if (!date || !time) return false;
+  return new Date(`${date}T${time.slice(0, 5)}:00+05:30`).getTime() > Date.now();
 }
 
 export default function UserDashboard({
   user,
-}: {
-  user?: Passenger;
-}) {
-  const [revision, refresh] = useState(0);
+  refreshKey = 0,
+  onPaySeat,
+  onChanged,
+}: UserDashboardProps) {
+  const [localRevision, refresh] = useState(0);
+  const revision = localRevision + refreshKey;
+  const [cancelling, setCancelling] = useState<number | null>(null);
+  const [notice, setNotice] = useState('');
+  const [cancelError, setCancelError] = useState('');
 
   const waitlist = useResource<WaitlistEntry[]>(
     '/api/waitlist',
@@ -48,6 +76,72 @@ export default function UserDashboard({
     loading,
     error,
   } = useResource<Booking[]>('/api/bookings', revision);
+
+  async function cancelBooking(booking: Booking) {
+    const paid = booking.paid != null;
+
+    const confirmed = window.confirm(
+      paid
+        ? `Cancel booking IB-${booking.booking_id}?\n\nYou paid ₹${booking.paid}. Refunds are not automatic yet: your cancellation is recorded as "refund pending" and will be handled separately. The seat is released to passengers on the waitlist.`
+        : `Cancel booking IB-${booking.booking_id}? Your seat will be released.`
+    );
+
+    if (!confirmed) return;
+
+    setCancelling(booking.booking_id);
+    setNotice('');
+    setCancelError('');
+
+    try {
+      const response = await fetch('/api/bookings/cancel', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ booking_id: booking.booking_id }),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || 'Could not cancel the booking.');
+      }
+
+      setNotice(
+        result.refund_pending
+          ? `Booking IB-${booking.booking_id} cancelled. Your ₹${result.amount_paid} payment is marked refund pending.`
+          : `Booking IB-${booking.booking_id} cancelled.`
+      );
+
+      refresh((value) => value + 1);
+      onChanged?.();
+    } catch (failure) {
+      setCancelError(
+        failure instanceof Error ? failure.message : 'Could not cancel the booking.'
+      );
+    } finally {
+      setCancelling(null);
+    }
+  }
+
+  // The payment dialog takes a timetable row, so build one from the waitlist entry.
+  function payForOpenSeat(entry: WaitlistEntry) {
+    if (!onPaySeat || !entry.travel_date) return;
+
+    onPaySeat({
+      id: entry.schedule_id,
+      day_of_week: entry.day_of_week,
+      travel_date: entry.travel_date,
+      legacy_unresolved: false,
+      departure_time: entry.dept_time,
+      available_seats: entry.open_seats,
+      waiting_count: entry.waiting_count,
+      bus_number: entry.bus_number,
+      route_from: entry.origin,
+      route_to: entry.destination,
+      fare: entry.fare,
+      driver_name: '',
+      stops: [],
+    });
+  }
 
   const paidCount =
     bookings?.filter((booking) => booking.paid != null).length || 0;
@@ -155,6 +249,24 @@ export default function UserDashboard({
           </p>
         )}
 
+        {notice && (
+          <p
+            role="status"
+            className="mt-5 rounded-2xl border border-teal-400/30 bg-teal-400/10 p-4 text-sm text-teal-100"
+          >
+            {notice}
+          </p>
+        )}
+
+        {cancelError && (
+          <p
+            role="alert"
+            className="mt-5 rounded-2xl border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-200"
+          >
+            {cancelError}
+          </p>
+        )}
+
         {/* Waitlist */}
         {!!waitlist.data?.length && (
           <div className="mt-10">
@@ -168,7 +280,8 @@ export default function UserDashboard({
               </h2>
 
               <p className="mt-1 text-sm text-slate-400">
-                No payment is required until a seat is assigned.
+                No payment is needed to wait. When a seat opens up, you can
+                pay for it here.
               </p>
             </div>
 
@@ -185,7 +298,7 @@ export default function UserDashboard({
                     </span>
 
                     <span className="text-xs font-semibold text-slate-400">
-                      Queue #{entry.queue_no}
+                      {entry.waiting_count} waiting
                     </span>
                   </div>
 
@@ -206,17 +319,41 @@ export default function UserDashboard({
                   </p>
 
                   {/* Waitlist status */}
-                  <div className="mt-5 rounded-2xl border border-slate-700 bg-slate-900/50 p-4">
-                    <div className="flex items-center gap-2 text-xs font-bold text-amber-200">
-                      <span className="h-2 w-2 rounded-full bg-amber-300" />
-                      Joined waitlist
-                    </div>
+                  {entry.open_seats > 0 ? (
+                    <div className="mt-5 rounded-2xl border border-teal-400/40 bg-teal-400/10 p-4">
+                      <div className="flex items-center gap-2 text-xs font-bold text-teal-200">
+                        <span className="h-2 w-2 rounded-full bg-teal-300" />
+                        {entry.open_seats === 1
+                          ? 'A seat is open'
+                          : `${entry.open_seats} seats are open`}
+                      </div>
 
-                    <p className="mt-2 text-xs leading-5 text-slate-400">
-                      Once a seat is assigned, it will appear below as a
-                      payment-pending booking.
-                    </p>
-                  </div>
+                      <p className="mt-2 text-xs leading-5 text-slate-300">
+                        Seats are open to everyone on this waitlist, and the
+                        first to pay gets one.
+                      </p>
+
+                      <button
+                        type="button"
+                        onClick={() => payForOpenSeat(entry)}
+                        className="mt-3 w-full rounded-xl bg-teal-200 px-4 py-3 text-sm font-bold text-slate-950 transition hover:bg-teal-300"
+                      >
+                        Pay ₹{Number(entry.fare).toFixed(2)} for this seat
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="mt-5 rounded-2xl border border-slate-700 bg-slate-900/50 p-4">
+                      <div className="flex items-center gap-2 text-xs font-bold text-amber-200">
+                        <span className="h-2 w-2 rounded-full bg-amber-300" />
+                        Joined waitlist
+                      </div>
+
+                      <p className="mt-2 text-xs leading-5 text-slate-400">
+                        If someone cancels, a seat opens here and you can pay
+                        for it. Check back, or reload this page.
+                      </p>
+                    </div>
+                  )}
                 </article>
               ))}
             </div>
@@ -357,6 +494,19 @@ export default function UserDashboard({
                         refresh((value) => value + 1)
                       }
                     />
+                  )}
+
+                  {hasNotDeparted(booking.travel_date, booking.dept_time) && (
+                    <button
+                      type="button"
+                      disabled={cancelling === booking.booking_id}
+                      onClick={() => void cancelBooking(booking)}
+                      className="mt-3 w-full rounded-xl border border-rose-400/40 px-4 py-2.5 text-sm font-bold text-rose-200 transition hover:bg-rose-500/10 disabled:opacity-50"
+                    >
+                      {cancelling === booking.booking_id
+                        ? 'Cancelling…'
+                        : 'Cancel booking'}
+                    </button>
                   )}
                 </div>
               </article>

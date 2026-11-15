@@ -1,5 +1,5 @@
 export type AdminResource = 'buses' | 'drivers' | 'routes' | 'trips' | 'bookings' |
-  'payments' | 'requests' | 'waitlist' | 'passengers' | 'stops' | 'stopOrder';
+  'payments' | 'cancellations' | 'requests' | 'waitlist' | 'passengers' | 'stops' | 'stopOrder';
 export type AdminRow = Record<string, unknown>;
 export interface AdminPageData { rows: AdminRow[]; hasMore: boolean }
 export interface AdminIdentity { user_id: number; user_name: string; email: string }

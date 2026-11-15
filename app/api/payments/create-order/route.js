@@ -2,6 +2,7 @@ import pool from '../../../../lib/db';
 import { getUserId, unauthorized } from '../../../../lib/session';
 import { validateTripDate } from '../../../../lib/travel-date';
 import { createOrder, razorpayKeyId } from '../../../../lib/razorpay';
+import { seatState } from '../../../../lib/seats';
 
 // Step 2 of the flow: creates a Razorpay order ONLY. No booking row is written here,
 // so closing checkout or a failed payment leaves nothing behind.
@@ -17,21 +18,22 @@ export async function POST(request) {
     if (!(await validateTripDate(client, schedule_id, travel_date)))
       return Response.json({ error: 'This trip is unavailable on the selected date.' }, { status: 400 });
 
-    const { rows: [trip] } = await client.query(
-      `SELECT b.capacity, r.fare FROM public.trip_schedule t
-         JOIN public.bus b USING(bus_id) JOIN public.route r USING(route_id) WHERE t.trip_id=$1`, [schedule_id]);
-    if (!trip) return Response.json({ error: 'Trip not found.' }, { status: 404 });
+    const seats = await seatState(client, schedule_id, travel_date, userId);
+    if (!seats) return Response.json({ error: 'Trip not found.' }, { status: 404 });
 
     const { rows: mine } = await client.query(
       'SELECT 1 FROM transit.bookings WHERE trip_id=$1 AND travel_date=$2 AND user_id=$3 LIMIT 1',
       [schedule_id, travel_date, userId]);
     if (mine.length) return Response.json({ error: 'You already have a reservation for this trip and date.' }, { status: 409 });
 
-    const { rows: [count] } = await client.query(
-      'SELECT COUNT(*)::int AS booked FROM transit.bookings WHERE trip_id=$1 AND travel_date=$2', [schedule_id, travel_date]);
-    if (count.booked >= Number(trip.capacity))
-      return Response.json({ error: 'This bus is full. You can join the waitlist instead.', full: true }, { status: 409 });
+    // Seats released by cancellations are held for the waitlist (see lib/seats.js).
+    if (!seats.canBook)
+      return Response.json({
+        error: seats.onWaitlist ? 'That seat was just taken. You are still on the waitlist.'
+                                : 'This bus is full. You can join the waitlist instead.',
+        full: true }, { status: 409 });
 
+    const trip = { fare: seats.fare };
     const amountPaise = Math.round(Number(trip.fare) * 100);
     if (!(amountPaise > 0)) return Response.json({ error: 'Fare is not configured for this route.' }, { status: 500 });
 

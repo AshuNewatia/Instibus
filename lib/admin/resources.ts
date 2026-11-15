@@ -25,6 +25,7 @@ export const adminSections: Record<AdminResource, AdminSection> = {
   } },
   bookings: { label: 'Bookings', id: 'booking_id' },
   payments: { label: 'Payments', id: 'payment_id' },
+  cancellations: { label: 'Cancellations', id: 'cancellation_id' },
   requests: { label: 'Trip requests', id: 'request_id' },
   waitlist: { label: 'Waitlist', id: 'waitlist_id', fields: {
     user_id: { label: 'Passenger ID', type: 'number', min: 1 },

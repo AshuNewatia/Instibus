@@ -1,6 +1,7 @@
 import pool from '../../../../lib/db';
 import { getUserId, unauthorized } from '../../../../lib/session';
 import { fetchOrder, refundPayment, verifySignature } from '../../../../lib/razorpay';
+import { seatState } from '../../../../lib/seats';
 
 async function confirmation(client, bookingId) {
   const { rows: [row] } = await client.query(
@@ -59,16 +60,14 @@ export async function POST(request) {
       const body = await confirmation(client, done.booking_id);
       await client.query('COMMIT'); return Response.json(body);
     }
-    const { rows: [trip] } = await client.query(
-      'SELECT b.capacity FROM public.trip_schedule t JOIN public.bus b USING(bus_id) WHERE t.trip_id=$1', [scheduleId]);
+    const seats = await seatState(client, scheduleId, travelDate, userId);
     const { rows: mine } = await client.query(
       'SELECT 1 FROM transit.bookings WHERE trip_id=$1 AND travel_date=$2 AND user_id=$3', [scheduleId, travelDate, userId]);
-    const { rows: [count] } = await client.query(
-      'SELECT COUNT(*)::int AS booked FROM transit.bookings WHERE trip_id=$1 AND travel_date=$2', [scheduleId, travelDate]);
 
-    if (!trip) outcome = ['This trip no longer exists.', 404];
+    if (!seats) outcome = ['This trip no longer exists.', 404];
     else if (mine.length) outcome = ['You already have a reservation for this trip and date.', 409];
-    else if (count.booked >= Number(trip.capacity)) outcome = ['The last seat was taken while you were paying.', 409];
+    else if (!seats.canBook) outcome = [seats.onWaitlist ? 'The seat was taken by another waitlisted passenger while you were paying.'
+                                                        : 'The last seat was taken while you were paying.', 409];
 
     if (outcome) { await client.query('ROLLBACK'); }
     else {
@@ -83,6 +82,8 @@ export async function POST(request) {
         `INSERT INTO transit.payments (payment_id, booking_id, amount, razorpay_order_id, razorpay_payment_id)
          SELECT COALESCE(MAX(payment_id),0)+1,$1,$2,$3,$4 FROM transit.payments`,
         [bk.booking_id, amount, orderId, paymentId]);
+      // A waitlisted passenger who has now paid is no longer waiting.
+      if (seats.waitlistId) await client.query('UPDATE public.waitlist SET activated_booking_id=$1 WHERE waitlist_id=$2', [bk.booking_id, seats.waitlistId]);
       const body = await confirmation(client, bk.booking_id);
       await client.query('COMMIT');
       return Response.json(body, { status: 201 });
