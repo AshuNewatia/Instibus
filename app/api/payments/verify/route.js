@@ -1,6 +1,6 @@
 import pool from '../../../../lib/db';
 import { getUserId, unauthorized } from '../../../../lib/session';
-import { fetchOrder, refundPayment, verifySignature } from '../../../../lib/razorpay';
+import { fetchOrder, fetchOrderPayments, verifySignature } from '../../../../lib/razorpay';
 import { seatState } from '../../../../lib/seats';
 
 async function confirmation(client, bookingId) {
@@ -18,18 +18,13 @@ async function confirmation(client, bookingId) {
   };
 }
 
-// Payment succeeded in Razorpay but we cannot give a seat: refund in full automatically.
 async function refundAndReject(paymentId, orderId, message, status) {
-  try { await refundPayment(paymentId, { notes: { reason: 'auto-refund: seat unavailable', order_id: orderId } }); }
-  catch (e) {
-    console.error('AUTO-REFUND FAILED - refund manually', { paymentId, orderId }, e);
-    return Response.json({ error: message + ' We could not start the refund automatically; support will refund you.' }, { status });
-  }
-  return Response.json({ error: message + ' Your payment has been refunded.' }, { status });
+  console.error('Payment requires review', { paymentId, orderId, message });
+  return Response.json({ error: message + ' Do not pay again; contact support to review your payment and refund.' }, { status });
 }
 
 // Steps 3-4: the booking and the payment row are created only here, only after the
-// signature proves Razorpay really captured the payment.
+// the server verifies that Razorpay reports a captured payment.
 export async function POST(request) {
   const userId = await getUserId();
   if (!userId) return unauthorized();
@@ -48,6 +43,19 @@ export async function POST(request) {
   const scheduleId = Number(order.notes.schedule_id), travelDate = order.notes.travel_date;
   const amount = Number(order.amount) / 100;
 
+  if (!Number.isSafeInteger(scheduleId) || scheduleId < 1 || typeof travelDate !== 'string')
+    return Response.json({ error: 'Invalid order details. Contact support.' }, { status: 400 });
+  try {
+    const history = await fetchOrderPayments(orderId);
+    const payment = history.items?.find(item => item.id === paymentId);
+    if (!payment || payment.order_id !== orderId || payment.status !== 'captured' ||
+        Number(payment.amount) !== Number(order.amount) || payment.currency !== 'INR' || order.currency !== 'INR')
+      return Response.json({ error: 'Payment is not confirmed as captured. Do not pay again; contact support.' }, { status: 409 });
+  } catch (e) {
+    console.error('Payment lookup failed', e);
+    return Response.json({ error: 'Could not confirm payment. Do not pay again; contact support.' }, { status: 502 });
+  }
+
   let client, outcome;
   try {
     client = await pool.connect(); await client.query('BEGIN');
@@ -65,24 +73,14 @@ export async function POST(request) {
       const body = await confirmation(client, done.booking_id);
       await client.query('COMMIT'); return Response.json(body);
     }
-<<<<<<< Updated upstream
     const seats = await seatState(client, scheduleId, travelDate, userId);
     const { rows: mine } = await client.query(
-      'SELECT 1 FROM transit.bookings WHERE trip_id=$1 AND travel_date=$2 AND user_id=$3', [scheduleId, travelDate, userId]);
-
-    if (!seats) outcome = ['This trip no longer exists.', 404];
-=======
-    const { rows: [trip] } = await client.query(
-      `SELECT b.capacity, $2::date+t.dept_time > clock_timestamp() AT TIME ZONE 'Asia/Kolkata' AS before_departure
-       FROM public.trip_schedule t JOIN public.bus b USING(bus_id) WHERE t.trip_id=$1`, [scheduleId, travelDate]);
-    const { rows: mine } = await client.query(
       'SELECT 1 FROM transit.active_bookings WHERE trip_id=$1 AND travel_date=$2 AND user_id=$3', [scheduleId, travelDate, userId]);
-    const { rows: [count] } = await client.query(
-      'SELECT COUNT(*)::int AS booked FROM transit.active_bookings WHERE trip_id=$1 AND travel_date=$2', [scheduleId, travelDate]);
 
-    if (!trip) outcome = ['This trip no longer exists.', 404];
-    else if (!trip.before_departure) outcome = ['This bus has already departed.', 409];
->>>>>>> Stashed changes
+    const { rows: [timing] } = await client.query(
+      "SELECT $2::date + dept_time > clock_timestamp() AT TIME ZONE 'Asia/Kolkata' AS upcoming FROM public.trip_schedule WHERE trip_id=$1", [scheduleId, travelDate]);
+    if (!seats || !timing) outcome = ['This trip no longer exists.', 404];
+    else if (!timing.upcoming) outcome = ['This bus has already departed.', 409];
     else if (mine.length) outcome = ['You already have a reservation for this trip and date.', 409];
     else if (!seats.canBook) outcome = [seats.onWaitlist ? 'The seat was taken by another waitlisted passenger while you were paying.'
                                                         : 'The last seat was taken while you were paying.', 409];
@@ -109,7 +107,7 @@ export async function POST(request) {
   } catch (error) {
     if (client) await client.query('ROLLBACK').catch(() => {});
     console.error('Booking confirmation failed', error);
-    // Nothing was committed, so the user has been charged with no ticket: refund automatically.
+    // The commit outcome may be uncertain. Review the order before issuing any refund.
     return refundAndReject(paymentId, orderId, 'We could not save your booking.', 500);
   } finally { client?.release(); }
   return refundAndReject(paymentId, orderId, outcome[0], outcome[1]);

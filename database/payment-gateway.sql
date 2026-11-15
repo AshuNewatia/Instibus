@@ -48,4 +48,11 @@ WHERE razorpay_payment_id IS NOT NULL;
 CREATE UNIQUE INDEX IF NOT EXISTS instibus_unique_booking_payment
 ON transit.payments (booking_id);
 
+ALTER TABLE transit.payments
+ADD COLUMN IF NOT EXISTS razorpay_order_id TEXT;
+
+CREATE UNIQUE INDEX IF NOT EXISTS payments_razorpay_order_id_unique
+ON transit.payments (razorpay_order_id)
+WHERE razorpay_order_id IS NOT NULL;
+
 COMMIT;

@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "node --experimental-vm-modules --test tests/travel-date.test.mjs tests/payments.test.mjs",
+    "test:integration": "node --test tests/postgres.integration.test.mjs"
   },
   "dependencies": {
     "jose": "^6.2.15",
