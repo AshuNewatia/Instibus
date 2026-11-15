@@ -90,9 +90,11 @@ export async function POST(request) {
     await client.query('BEGIN');
     const { rows: [booking] } = await client.query(
       `SELECT b.booking_id, b.razorpay_order_id, b.checkout_amount_paise, (r.fare * 100)::int AS fare_paise
-       FROM transit.bookings b JOIN public.trip_schedule t USING (trip_id) JOIN public.route r USING (route_id)
+       FROM transit.active_bookings b JOIN public.trip_schedule t USING (trip_id) JOIN public.route r USING (route_id)
        WHERE b.booking_id = $1 AND b.user_id = $2 FOR UPDATE OF b`, [body.booking_id, userId]);
     if (!booking) throw new PaymentError('Booking not found for this passenger.', 404);
+    const cancellation = await client.query('SELECT 1 FROM transit.booking_cancellations WHERE booking_id=$1', [body.booking_id]);
+    if (cancellation.rowCount) throw new PaymentError('This booking was cancelled.', 409);
     if (body.action === 'verify') verifySignature(booking, body, secret);
     const paid = await client.query('SELECT razorpay_payment_id FROM transit.payments WHERE booking_id = $1', [body.booking_id]);
     let result;

@@ -57,14 +57,32 @@ export async function POST(request) {
     const { rows: [done] } = await client.query(
       'SELECT booking_id FROM transit.payments WHERE razorpay_order_id=$1', [orderId]);
     if (done) { // retry / double-submit: return the same booking
+      const cancelled = await client.query('SELECT 1 FROM transit.booking_cancellations WHERE booking_id=$1', [done.booking_id]);
+      if (cancelled.rowCount) {
+        await client.query('COMMIT');
+        return Response.json({ error: 'This booking was cancelled. Any refund is handled separately.' }, { status: 409 });
+      }
       const body = await confirmation(client, done.booking_id);
       await client.query('COMMIT'); return Response.json(body);
     }
+<<<<<<< Updated upstream
     const seats = await seatState(client, scheduleId, travelDate, userId);
     const { rows: mine } = await client.query(
       'SELECT 1 FROM transit.bookings WHERE trip_id=$1 AND travel_date=$2 AND user_id=$3', [scheduleId, travelDate, userId]);
 
     if (!seats) outcome = ['This trip no longer exists.', 404];
+=======
+    const { rows: [trip] } = await client.query(
+      `SELECT b.capacity, $2::date+t.dept_time > clock_timestamp() AT TIME ZONE 'Asia/Kolkata' AS before_departure
+       FROM public.trip_schedule t JOIN public.bus b USING(bus_id) WHERE t.trip_id=$1`, [scheduleId, travelDate]);
+    const { rows: mine } = await client.query(
+      'SELECT 1 FROM transit.active_bookings WHERE trip_id=$1 AND travel_date=$2 AND user_id=$3', [scheduleId, travelDate, userId]);
+    const { rows: [count] } = await client.query(
+      'SELECT COUNT(*)::int AS booked FROM transit.active_bookings WHERE trip_id=$1 AND travel_date=$2', [scheduleId, travelDate]);
+
+    if (!trip) outcome = ['This trip no longer exists.', 404];
+    else if (!trip.before_departure) outcome = ['This bus has already departed.', 409];
+>>>>>>> Stashed changes
     else if (mine.length) outcome = ['You already have a reservation for this trip and date.', 409];
     else if (!seats.canBook) outcome = [seats.onWaitlist ? 'The seat was taken by another waitlisted passenger while you were paying.'
                                                         : 'The last seat was taken while you were paying.', 409];

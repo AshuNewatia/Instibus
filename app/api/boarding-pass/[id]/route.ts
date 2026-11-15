@@ -42,7 +42,7 @@ export async function GET(
          t.dept_time,
          bus.bus_no,
          p.amount
-       FROM transit.bookings b
+       FROM transit.active_bookings b
        JOIN public."User" u USING (user_id)
        JOIN public.trip_schedule t USING (trip_id)
        JOIN public.bus bus USING (bus_id)

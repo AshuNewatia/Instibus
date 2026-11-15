@@ -18,6 +18,14 @@ ADD COLUMN IF NOT EXISTS checkout_amount_paise INTEGER;
 ALTER TABLE transit.payments
 ADD COLUMN IF NOT EXISTS razorpay_payment_id TEXT;
 
+-- The current checkout flow stores orders on payments for retry-safe verification.
+ALTER TABLE transit.payments
+ADD COLUMN IF NOT EXISTS razorpay_order_id TEXT;
+
+CREATE UNIQUE INDEX IF NOT EXISTS instibus_unique_payment_order
+ON transit.payments (razorpay_order_id)
+WHERE razorpay_order_id IS NOT NULL;
+
 -- Support decimal amounts in rupees.
 
 ALTER TABLE transit.payments

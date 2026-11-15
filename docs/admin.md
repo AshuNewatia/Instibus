@@ -30,6 +30,8 @@ The migration preserves existing tables and records. It creates only `transit.ad
 
 ## Capabilities and boundaries
 
+- Transaction Logs: view booking, payment, cancellation and refund events from `transit.transaction_log`, newest first with pagination and expandable details. Apply `database/announcements.sql` first. This section is read-only and requires admin access.
+
 - Buses, drivers, routes and schedules: create, edit and delete. Foreign keys block deleting records in use. Capacity checks include existing bookings; stale edits fail instead of overwriting newer values.
 - A booked trip cannot change bus, route, day or departure. A route with bookings cannot change endpoints or fare. Create a new route/trip for a different service.
 - Bookings, payments, passengers, stops and stop order: read-only, with 25 records per page. Payment records are not gateway reconciliation; this portal cannot charge or refund money.

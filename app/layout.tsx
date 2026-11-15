@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { AnnouncementProvider } from '@/components/Announcements';
 
 export const metadata: Metadata = {
   title: "InstiBus Transit",
@@ -7,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return <html lang="en" className="h-full antialiased"><body className="min-h-full">{children}</body></html>;
+  return <html lang="en" className="h-full antialiased"><body className="min-h-full"><AnnouncementProvider>{children}</AnnouncementProvider></body></html>;
 }

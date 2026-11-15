@@ -1,5 +1,9 @@
 export type AdminResource = 'buses' | 'drivers' | 'routes' | 'trips' | 'bookings' |
+<<<<<<< Updated upstream
   'payments' | 'cancellations' | 'requests' | 'waitlist' | 'passengers' | 'stops' | 'stopOrder';
+=======
+  'payments' | 'requests' | 'waitlist' | 'passengers' | 'stops' | 'stopOrder' | 'transactionLogs';
+>>>>>>> Stashed changes
 export type AdminRow = Record<string, unknown>;
 export interface AdminPageData { rows: AdminRow[]; hasMore: boolean }
 export interface AdminIdentity { user_id: number; user_name: string; email: string }

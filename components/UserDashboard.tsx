@@ -56,6 +56,7 @@ function hasNotDeparted(date: string | null, time: string | undefined) {
 
 export default function UserDashboard({
   user,
+<<<<<<< Updated upstream
   refreshKey = 0,
   onPaySeat,
   onChanged,
@@ -65,6 +66,30 @@ export default function UserDashboard({
   const [cancelling, setCancelling] = useState<number | null>(null);
   const [notice, setNotice] = useState('');
   const [cancelError, setCancelError] = useState('');
+=======
+}: {
+  user?: Passenger;
+}) {
+  const [revision, refresh] = useState(0);
+  const [cancelId, setCancelId] = useState<number | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState('');
+
+  async function cancelBooking(id: number) {
+    setBusy(true);
+    setNotice('');
+    try {
+      const response = await fetch('/api/bookings', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ booking_id: id }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Could not cancel booking.');
+      setNotice(result.message);
+      setCancelId(null);
+      refresh(value => value + 1);
+      window.dispatchEvent(new Event('instibus:seats-changed'));
+    } catch (error) { setNotice(error instanceof Error ? error.message : 'Could not cancel booking.'); }
+    finally { setBusy(false); }
+  }
+>>>>>>> Stashed changes
 
   const waitlist = useResource<WaitlistEntry[]>(
     '/api/waitlist',
@@ -154,6 +179,7 @@ export default function UserDashboard({
   return (
     <section className="min-h-[75vh] bg-slate-900 px-4 py-10 text-white sm:px-6 sm:py-14">
       <div className="mx-auto max-w-6xl">
+        {notice && <p role="status" className="mb-5 rounded-xl border border-teal-400/30 bg-slate-800 p-4 text-sm">{notice}</p>}
         {/* Heading */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
@@ -478,6 +504,15 @@ export default function UserDashboard({
                   </p>
 
                   {/* Download / payment */}
+                  {booking.can_cancel && <div className="mt-4">
+                    {cancelId === booking.booking_id ? <div className="rounded-xl border border-rose-400/30 p-3 text-sm">
+                      <p>Cancel this seat? {isPaid ? 'Your refund will need support review and is not issued automatically.' : 'This releases your reservation.'}</p>
+                      <div className="mt-3 flex gap-4">
+                        <button disabled={busy} onClick={() => cancelBooking(booking.booking_id)} className="font-bold text-rose-200 disabled:opacity-50">{busy ? 'Cancelling…' : 'Confirm cancellation'}</button>
+                        <button disabled={busy} onClick={() => setCancelId(null)} className="text-slate-300">Keep booking</button>
+                      </div>
+                    </div> : <button disabled={busy} onClick={() => setCancelId(booking.booking_id)} className="text-sm font-semibold text-rose-200 underline">Cancel booking</button>}
+                  </div>}
                   {isPaid ? (
                     <a
                       href={`/api/boarding-pass/${booking.booking_id}`}
