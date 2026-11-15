@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import type { SubmitEvent } from 'react';
+import { CheckCircle2, CircleAlert, Clock3 } from 'lucide-react';
 
 import { useResource } from '@/lib/useResource';
 
@@ -32,7 +33,7 @@ interface SharedRequestDemandProps {
 }
 
 const select =
-  'mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-2 text-sm text-slate-900';
+  'mt-1 min-h-12 w-full rounded-[14px] border border-line bg-background px-3 py-2 text-base text-ink';
 
 export default function SharedRequestDemand({
   revision,
@@ -131,55 +132,55 @@ export default function SharedRequestDemand({
   const chosenBus = data?.buses.find((bus) => String(bus.bus_id) === form.bus_id);
 
   return (
-    <div className="mb-6 rounded-2xl border border-teal-200 bg-teal-50 p-5">
+    <div className="mb-6 rounded-2xl border border-line bg-surface p-4 sm:p-5">
       <div>
-        <p className="text-xs font-bold uppercase tracking-[0.18em] text-teal-700">
+        <p className="text-xs font-bold uppercase tracking-[0.18em] text-accent">
           Passenger demand
         </p>
 
-        <h3 className="mt-1 text-lg font-black text-slate-900">
+        <h3 className="mt-1 font-heading text-lg font-bold text-ink">
           Shared trip requests
         </h3>
 
-        <p className="mt-1 text-sm text-slate-600">
+        <p className="mt-1 text-base leading-6 text-muted">
           Seats here are unpaid interest, not bookings. Approving a request
           creates a real trip on that date, open for normal booking.
         </p>
       </div>
 
       {message && (
-        <p role="status" className="mt-4 rounded-lg bg-green-100 p-3 text-sm font-semibold text-green-800">
+        <p role="status" className="mt-4 rounded-[14px] border border-accent bg-accent-soft p-3 text-sm font-semibold text-ink">
           {message}
         </p>
       )}
 
       {actionError && !approving && (
-        <p role="alert" className="mt-4 rounded-lg bg-red-100 p-3 text-sm text-red-800">
+        <p role="alert" className="mt-4 rounded-[14px] border border-danger bg-danger-surface p-3 text-sm text-danger">
           {actionError}
         </p>
       )}
 
       {loading && (
-        <p className="mt-4 text-sm text-slate-600">Loading shared requests…</p>
+        <p className="mt-4 text-base text-muted">Loading shared requests…</p>
       )}
 
       {error && (
-        <p role="alert" className="mt-4 text-sm text-red-700">{error}</p>
+        <p role="alert" className="mt-4 rounded-[14px] bg-danger-surface p-3 text-sm text-danger">{error}</p>
       )}
 
       {approving && (
         <form
           onSubmit={approve}
-          className="mt-4 grid gap-3 rounded-xl border border-teal-300 bg-white p-4 sm:grid-cols-3"
+          className="mt-4 grid gap-3 rounded-2xl border border-line bg-background p-4 sm:grid-cols-3"
         >
-          <p className="text-sm font-bold text-slate-900 sm:col-span-3">
+          <p className="text-base font-bold text-ink sm:col-span-3">
             Approve request #{approving.id}: {approving.origin} →{' '}
             {approving.destination}, {approving.departure_local} IST
             {' '}({approving.reserved_seats} seat
             {approving.reserved_seats === 1 ? '' : 's'} requested)
           </p>
 
-          <label className="text-xs font-semibold text-slate-600">
+          <label className="text-sm font-semibold text-ink">
             Route
             <select
               required={matchesForApproving.length !== 1}
@@ -196,7 +197,7 @@ export default function SharedRequestDemand({
             </select>
           </label>
 
-          <label className="text-xs font-semibold text-slate-600">
+          <label className="text-sm font-semibold text-ink">
             Bus
             <select
               required
@@ -213,7 +214,7 @@ export default function SharedRequestDemand({
             </select>
           </label>
 
-          <label className="text-xs font-semibold text-slate-600">
+          <label className="text-sm font-semibold text-ink">
             Driver
             <select
               required
@@ -231,14 +232,14 @@ export default function SharedRequestDemand({
           </label>
 
           {chosenBus && approving.reserved_seats > chosenBus.capacity && (
-            <p className="text-xs font-semibold text-amber-700 sm:col-span-3">
+            <p className="text-sm font-semibold text-warn sm:col-span-3">
               {approving.reserved_seats} seats were requested but this bus has only{' '}
               {chosenBus.capacity}.
             </p>
           )}
 
           {actionError && (
-            <p role="alert" className="rounded-lg bg-red-100 p-3 text-sm text-red-800 sm:col-span-3">
+            <p role="alert" className="rounded-[14px] border border-danger bg-danger-surface p-3 text-sm text-danger sm:col-span-3">
               {actionError}
             </p>
           )}
@@ -247,7 +248,7 @@ export default function SharedRequestDemand({
             <button
               type="submit"
               disabled={busy}
-              className="rounded-lg bg-teal-700 px-4 py-2 text-sm font-bold text-white transition hover:bg-teal-800 disabled:opacity-50"
+              className="min-h-12 rounded-[14px] bg-accent px-5 text-sm font-bold text-on-accent disabled:opacity-50"
             >
               {busy ? 'Creating trip…' : 'Approve and create trip'}
             </button>
@@ -256,7 +257,7 @@ export default function SharedRequestDemand({
               type="button"
               disabled={busy}
               onClick={() => { setApproving(null); setActionError(''); }}
-              className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700"
+              className="min-h-11 rounded-[14px] border border-line bg-surface px-5 text-sm font-bold text-ink hover:bg-accent-soft"
             >
               Cancel
             </button>
@@ -264,48 +265,49 @@ export default function SharedRequestDemand({
         </form>
       )}
 
-      <div className="mt-4 overflow-x-auto">
-        <table className="w-full text-left text-sm">
+      <div className="mt-4 max-h-[55vh] overflow-auto rounded-[14px] border border-line">
+        <table className="w-full min-w-max text-left text-sm">
           <thead>
-            <tr className="border-b border-teal-200 text-slate-600">
+            <tr className="border-b border-line bg-surface text-muted">
               {['ID', 'Route', 'Departure (IST)', 'Requested by', 'Seats', 'Status', 'Trip', 'Actions'].map((heading) => (
-                <th key={heading} className="whitespace-nowrap p-2">{heading}</th>
+                <th key={heading} className="sticky top-0 z-10 whitespace-nowrap border-b border-line bg-surface px-3 py-2 text-xs font-bold uppercase tracking-wide">{heading}</th>
               ))}
             </tr>
           </thead>
 
           <tbody>
             {requests?.map((request) => (
-              <tr key={request.id} className="border-b border-teal-100">
-                <td className="p-2">{request.id}</td>
+              <tr key={request.id} className="border-b border-line transition-colors hover:bg-accent-soft/50">
+                <td className="px-3 py-2 font-mono tabular-nums">{request.id}</td>
 
-                <td className="whitespace-nowrap p-2">
+                <td className="whitespace-nowrap px-3 py-2 font-semibold text-ink">
                   {request.origin}
                   {' → '}
                   {request.destination}
                 </td>
 
-                <td className="whitespace-nowrap p-2">{request.departure_local}</td>
+                <td className="whitespace-nowrap px-3 py-2 font-mono text-sm tabular-nums text-muted">{request.departure_local}</td>
 
-                <td className="whitespace-nowrap p-2">{request.user_name}</td>
+                <td className="whitespace-nowrap px-3 py-2">{request.user_name}</td>
 
-                <td className="p-2 font-bold text-teal-800">{request.reserved_seats}</td>
+                <td className="px-3 py-2 font-mono font-bold tabular-nums text-ink">{request.reserved_seats}</td>
 
                 <td className="p-2">
                   <span
-                    className={`inline-flex rounded-full px-3 py-1 text-xs font-bold ${
+                    className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-bold ${
                       request.status === 'Approved'
-                        ? 'bg-green-100 text-green-800'
+                        ? 'border-line bg-surface text-ink'
                         : request.status === 'Rejected'
-                          ? 'bg-red-100 text-red-800'
-                          : 'bg-amber-100 text-amber-800'
+                          ? 'border-danger bg-danger-surface text-danger'
+                          : 'border-warn bg-warn-surface text-warn'
                     }`}
                   >
+                    {request.status === 'Approved' ? <CheckCircle2 className="h-3.5 w-3.5" /> : request.status === 'Rejected' ? <CircleAlert className="h-3.5 w-3.5" /> : <Clock3 className="h-3.5 w-3.5" />}
                     {request.status}
                   </span>
                 </td>
 
-                <td className="whitespace-nowrap p-2 text-xs text-slate-600">
+                <td className="whitespace-nowrap px-3 py-2 text-sm text-muted">
                   {request.trip_id
                     ? `Trip #${request.trip_id}`
                     : request.status === 'Approved'
@@ -313,14 +315,14 @@ export default function SharedRequestDemand({
                       : '—'}
                 </td>
 
-                <td className="whitespace-nowrap p-2">
+                <td className="whitespace-nowrap px-3 py-2">
                   {request.status === 'Pending' ? (
                     <div className="flex gap-2">
                       <button
                         type="button"
                         disabled={busy}
                         onClick={() => startApprove(request)}
-                        className="rounded-lg bg-teal-700 px-3 py-2 text-xs font-bold text-white transition hover:bg-teal-800 disabled:opacity-50"
+                        className="min-h-10 rounded-lg bg-accent px-3 text-xs font-bold text-on-accent disabled:opacity-50"
                       >
                         Approve
                       </button>
@@ -329,13 +331,13 @@ export default function SharedRequestDemand({
                         type="button"
                         disabled={busy}
                         onClick={() => reject(request)}
-                        className="rounded-lg border border-red-300 bg-white px-3 py-2 text-xs font-bold text-red-700 transition hover:bg-red-50 disabled:opacity-50"
+                        className="min-h-10 rounded-lg border border-danger bg-surface px-3 text-xs font-bold text-danger hover:bg-danger-surface disabled:opacity-50"
                       >
                         Reject
                       </button>
                     </div>
                   ) : (
-                    <span className="text-xs text-slate-500">Reviewed</span>
+                    <span className="text-sm text-muted">Reviewed</span>
                   )}
                 </td>
               </tr>
@@ -345,7 +347,7 @@ export default function SharedRequestDemand({
       </div>
 
       {requests?.length === 0 && (
-        <p className="mt-4 text-sm text-slate-600">No shared trip requests yet.</p>
+        <p className="mt-4 text-base text-muted">No shared trip requests yet.</p>
       )}
     </div>
   );

@@ -126,20 +126,20 @@ export default function SharedRequests({
   }
 
   const field =
-    'mt-1 w-full rounded-lg border border-slate-600 bg-slate-900 px-3 py-2 text-white';
+    'mt-1 min-h-12 w-full rounded-[14px] border border-line bg-background px-3 py-2 text-base text-ink';
 
   return (
-    <section className="mx-auto max-w-7xl px-4 py-10 text-white">
+    <section className="mx-auto max-w-7xl px-4 py-10 text-ink">
       <div>
-        <p className="text-xs font-bold uppercase tracking-[0.18em] text-teal-300">
+        <p className="text-xs font-bold uppercase tracking-[0.18em] text-accent">
           Community requests
         </p>
 
-        <h2 className="mt-2 text-2xl font-black">
+        <h2 className="mt-2 font-heading text-2xl font-bold text-ink">
           Requested trips
         </h2>
 
-        <p className="mt-2 text-sm text-slate-300">
+        <p className="mt-2 text-base text-muted">
           Join a request without paying. A request is not a
           confirmed bus booking.
         </p>
@@ -147,7 +147,7 @@ export default function SharedRequests({
 
       {create && (
         <form
-          className="my-6 grid gap-4 rounded-2xl border border-slate-700 bg-slate-800 p-5 sm:grid-cols-2"
+          className="my-6 grid gap-4 rounded-2xl border border-line bg-surface p-5 sm:grid-cols-2"
           onSubmit={(event) => {
             event.preventDefault();
 
@@ -214,7 +214,7 @@ export default function SharedRequests({
           <button
             type="submit"
             disabled={busy}
-            className="rounded-xl bg-teal-200 px-4 py-3 font-bold text-slate-900 transition hover:bg-teal-300 disabled:opacity-50 sm:col-span-2"
+            className="min-h-12 rounded-[14px] bg-accent px-5 py-3 font-bold text-on-accent disabled:opacity-50 sm:col-span-2"
           >
             {busy
               ? 'Submitting…'
@@ -226,7 +226,7 @@ export default function SharedRequests({
       {message && (
         <p
           role="status"
-          className="my-4 rounded-xl bg-slate-700 p-3 text-sm"
+          className="my-4 rounded-[14px] border border-line bg-accent-soft p-3 text-sm text-ink"
         >
           {message}
         </p>
@@ -235,14 +235,14 @@ export default function SharedRequests({
       {error && (
         <p
           role="alert"
-          className="my-4 text-sm text-red-300"
+          className="my-4 rounded-[14px] bg-danger-surface p-3 text-sm text-danger"
         >
           {error}
         </p>
       )}
 
       {loading && (
-        <p className="my-4 text-sm text-slate-300">
+        <p className="my-4 text-base text-muted">
           Loading requests…
         </p>
       )}
@@ -252,32 +252,32 @@ export default function SharedRequests({
           <article
             key={item.id}
             id={'shared-request-' + item.id}
-            className={`rounded-2xl border bg-slate-800 p-5 ${
+            className={`rounded-2xl border bg-surface p-5 ${
               target === String(item.id)
-                ? 'border-teal-300 ring-2 ring-teal-300'
-                : 'border-slate-700'
+                ? 'border-accent ring-2 ring-accent-soft'
+                : 'border-line'
             }`}
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-xs font-bold text-teal-200">
+              <p className="text-xs font-bold text-accent">
                 REQUEST #{item.id}
               </p>
 
-              <span className="rounded-full bg-slate-700 px-3 py-1 text-xs font-semibold text-slate-200">
+              <span className="rounded-lg border border-line bg-background px-3 py-1 text-xs font-semibold text-ink">
                 {item.status}
               </span>
             </div>
 
-            <h3 className="mt-3 text-lg font-bold">
+            <h3 className="mt-3 font-heading text-lg font-bold text-ink">
               {item.origin} → {item.destination}
             </h3>
 
-            <p className="mt-2 text-sm text-slate-300">
+            <p className="mt-2 font-mono text-sm tabular-nums text-muted">
               {item.departure_local.replace('T', ' · ')}
               {' '}IST
             </p>
 
-            <p className="mt-2 text-sm font-semibold text-amber-300">
+            <p className="mt-2 text-sm font-semibold text-warn">
               {item.reserved_seats}{' '}
               {item.reserved_seats === 1 ? 'seat' : 'seats'}
               {' '}requested
@@ -285,7 +285,7 @@ export default function SharedRequests({
 
             {item.status === 'Approved' && item.trip_id ? (
               <div className="mt-4 space-y-3">
-                <p className="rounded-lg bg-green-400/10 p-3 text-sm font-bold text-green-300">
+                <p className="rounded-[14px] border border-accent bg-accent-soft p-3 text-sm font-bold text-accent">
                   Approved. This is now a scheduled trip you can book.
                   {item.my_seats > 0 &&
                     ` You asked for ${item.my_seats} ${
@@ -302,14 +302,14 @@ export default function SharedRequests({
                         item.departure_local.slice(0, 10)
                       )
                     }
-                    className="rounded-lg bg-teal-200 px-4 py-2 font-bold text-slate-900 transition hover:bg-teal-300"
+                    className="min-h-11 rounded-[14px] bg-accent px-5 font-bold text-on-accent"
                   >
                     Book a seat
                   </button>
                 )}
               </div>
             ) : item.my_seats > 0 ? (
-              <p className="mt-4 rounded-lg bg-teal-400/10 p-3 text-sm font-bold text-teal-200">
+              <p className="mt-4 rounded-[14px] border border-line bg-accent-soft p-3 text-sm font-bold text-accent">
                 You reserved {item.my_seats}{' '}
                 {item.my_seats === 1 ? 'seat' : 'seats'}
                 {' '}on this request.
@@ -350,13 +350,13 @@ export default function SharedRequests({
                         seatCounts[String(item.id)] ?? 1,
                     })
                   }
-                  className="rounded-lg bg-teal-200 px-4 py-2 font-bold text-slate-900 transition hover:bg-teal-300 disabled:opacity-50"
+                    className="min-h-11 rounded-[14px] bg-accent px-5 font-bold text-on-accent disabled:opacity-50"
                 >
                   Reserve on request
                 </button>
               </div>
             ) : (
-              <p className="mt-4 text-sm text-slate-400">
+              <p className="mt-4 text-sm text-muted">
                 This request is no longer open.
               </p>
             )}
@@ -365,12 +365,12 @@ export default function SharedRequests({
       </div>
 
       {data?.length === 0 && (
-        <div className="mt-5 rounded-2xl border border-dashed border-slate-700 bg-slate-800/60 p-8 text-center">
+        <div className="mt-5 rounded-2xl border border-dashed border-line bg-surface p-8 text-center">
           <p className="font-semibold">
             No upcoming requests yet
           </p>
 
-          <p className="mt-2 text-sm text-slate-400">
+          <p className="mt-2 text-sm text-muted">
             Create a request for a different trip time.
           </p>
         </div>

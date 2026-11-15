@@ -24,7 +24,6 @@ export async function POST(request) {
   if(!Number.isSafeInteger(schedule_id)||schedule_id<1) return Response.json({error:'Choose a valid trip.'},{status:400});
   let client;
   try { client=await pool.connect(); await client.query('BEGIN');
-<<<<<<< Updated upstream
     const {rows:[locked]}=await client.query('SELECT 1 FROM public.trip_schedule WHERE trip_id=$1 FOR UPDATE',[schedule_id]);
     if(!locked || !(await validateTripDate(client,schedule_id,travel_date))) {await client.query('ROLLBACK'); return Response.json({error:'Trip unavailable on selected date.'},{status:400});}
     const {rows:[have]}=await client.query('SELECT 1 FROM transit.bookings WHERE trip_id=$1 AND travel_date=$2 AND user_id=$3',[schedule_id,travel_date,userId]);
@@ -33,13 +32,6 @@ export async function POST(request) {
     // for trips the public sees as full. (free seats that are not spoken for = free - waiting)
     const seats=await seatState(client,schedule_id,travel_date,userId);
     if(!seats.onWaitlist && seats.free-seats.waiting>0) {await client.query('ROLLBACK'); return Response.json({error:'Seats are available. Book a seat instead.'},{status:409});}
-=======
-    const {rows:[trip]}=await client.query(`SELECT b.capacity FROM public.trip_schedule t JOIN public.bus b USING(bus_id)
-      WHERE t.trip_id=$1 FOR UPDATE OF t`,[schedule_id]);
-    if(!trip || !(await validateTripDate(client,schedule_id,travel_date))) {await client.query('ROLLBACK'); return Response.json({error:'Trip unavailable on selected date.'},{status:400});}
-    const {rows:[count]}=await client.query('SELECT COUNT(*)::int AS booked FROM transit.active_bookings WHERE trip_id=$1 AND travel_date=$2',[schedule_id,travel_date]);
-    if(Number(count.booked)<Number(trip.capacity)) {await client.query('ROLLBACK'); return Response.json({error:'Seats are available. Book a seat instead.'},{status:409});}
->>>>>>> Stashed changes
     await client.query('LOCK TABLE public.waitlist IN SHARE ROW EXCLUSIVE MODE');
     const {rows:[entry]}=await client.query(`INSERT INTO public.waitlist(waitlist_id,queue_no,user_id,trip_id,travel_date)
       SELECT (SELECT COALESCE(MAX(waitlist_id),0)+1 FROM public.waitlist),

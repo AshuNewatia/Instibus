@@ -94,7 +94,7 @@ export default function Home() {
   );
 
   return (
-    <div className="min-h-screen bg-[#dfe9ed] text-slate-950">
+    <div className="min-h-screen bg-background text-ink">
       <Header
         activeTab={tab}
         setActiveTab={setTab}
@@ -107,7 +107,7 @@ export default function Home() {
         {passenger.error && (
           <p
             role="alert"
-            className="bg-teal-100 p-3 text-center"
+            className="bg-danger-surface p-3 text-center text-danger"
           >
             {passenger.error}
           </p>
@@ -145,7 +145,7 @@ export default function Home() {
                 </button>
               </p>
             ) : (
-              <div className="bg-slate-900">
+              <div className="bg-background">
                 <WeeklySchedule
                   schedules={filtered}
                   loading={trips.loading}
@@ -154,9 +154,9 @@ export default function Home() {
               </div>
             )}
             {bookNotice && (
-              <p role="status" className="bg-amber-100 p-3 text-center text-sm">{bookNotice}</p>
+              <p role="status" className="bg-warn-surface p-3 text-center text-sm text-warn">{bookNotice}</p>
             )}
-            <div className="bg-slate-900">
+            <div className="bg-background">
               <SharedRequests onBookTrip={bookTrip} />
             </div>
           </>
@@ -174,7 +174,7 @@ export default function Home() {
 
         {/* Trip Requests */}
         {tab === 'requests' && (
-  <div className="bg-slate-900">
+  <div className="bg-background">
     <SharedRequests create onBookTrip={bookTrip} />
   </div>
 )}

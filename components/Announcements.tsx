@@ -63,11 +63,11 @@ export function AnnouncementProvider({ children }: { children: React.ReactNode }
   return <Context.Provider value={{ rows, error, loading }}>
     {children}
     {enabled && <div aria-live="polite" aria-atomic="true" className="fixed bottom-5 right-4 z-[100] flex max-h-[45vh] w-[calc(100%-2rem)] max-w-sm flex-col gap-2 overflow-y-auto">
-      {notices.map(row => <div key={key(row)} role="status" className="rounded-xl border border-teal-400 bg-slate-950 p-4 text-sm text-white shadow-xl">
+      {notices.map(row => <div key={key(row)} role="status" className="rounded-2xl border border-line bg-surface p-4 text-sm text-ink">
         <div className="flex items-start justify-between gap-3"><strong>{message(row)}</strong>
           <button aria-label="Dismiss announcement" onClick={() => setNotices(previous => previous.filter(item => key(item) !== key(row)))}>✕</button></div>
-        <p className="mt-1 text-xs text-slate-300">{row.travel_date} · {row.departure_time.slice(0, 5)} · Bus {row.bus_no}</p>
-        <Link className="mt-2 inline-block text-teal-200 underline" href="/announcements">View announcements</Link>
+        <p className="mt-1 font-mono text-sm tabular-nums text-muted">{row.travel_date} · {row.departure_time.slice(0, 5)} · Bus {row.bus_no}</p>
+        <Link className="mt-2 inline-block text-accent underline" href="/announcements">View announcements</Link>
       </div>)}
     </div>}
   </Context.Provider>;
@@ -75,17 +75,17 @@ export function AnnouncementProvider({ children }: { children: React.ReactNode }
 
 export default function Announcements() {
   const { rows, error, loading } = useContext(Context);
-  return <section className="min-h-[75vh] bg-slate-900 px-4 py-10 text-white sm:px-6">
+  return <section className="min-h-[75vh] bg-background px-4 py-10 text-ink sm:px-6">
     <div className="mx-auto max-w-6xl">
       <h1 className="text-3xl font-black">Announcements</h1>
-      <p className="mt-3 text-sm text-slate-400">Cancelled seats available to book. Counts update automatically until seats fill or the bus departs.</p>
+      <p className="mt-3 text-base text-muted">Cancelled seats available to book. Counts update automatically until seats fill or the bus departs.</p>
       {loading && <p className="mt-6" role="status">Loading announcements…</p>}
-      {error && <p className="mt-6 text-rose-200" role="alert">{error} Retrying automatically.</p>}
-      {!loading && !error && !rows.length && <p className="mt-8 rounded-xl border border-slate-700 p-6">No reopened seats to announce right now.</p>}
-      <div className="mt-8 grid gap-4 md:grid-cols-2">{rows.map(row => <article key={key(row)} className="rounded-2xl border border-teal-400/30 bg-slate-800 p-6">
-        <p className="text-lg font-bold text-teal-200">{message(row)}</p>
-        <p className="mt-3 text-sm text-slate-300">{row.travel_date} · {row.departure_time.slice(0, 5)} IST · Bus {row.bus_no}</p>
-        <Link href={`/?trip=${row.trip_id}&date=${row.travel_date}`} className="mt-5 inline-block rounded-lg bg-teal-200 px-4 py-2 text-sm font-bold text-slate-950">Book a seat</Link>
+      {error && <p className="mt-6 rounded-[14px] bg-danger-surface p-4 text-danger" role="alert">{error} Retrying automatically.</p>}
+      {!loading && !error && !rows.length && <p className="mt-8 rounded-2xl border border-dashed border-line bg-surface p-6 text-muted">No reopened seats to announce right now.</p>}
+      <div className="mt-8 grid gap-4 md:grid-cols-2">{rows.map(row => <article key={key(row)} className="rounded-2xl border border-line bg-surface p-6">
+        <p className="text-lg font-bold text-ink">{message(row)}</p>
+        <p className="mt-3 font-mono text-sm tabular-nums text-muted">{row.travel_date} · {row.departure_time.slice(0, 5)} IST · Bus {row.bus_no}</p>
+        <Link href={`/?trip=${row.trip_id}&date=${row.travel_date}`} className="mt-5 inline-flex min-h-11 items-center rounded-[14px] bg-accent px-5 text-sm font-bold text-on-accent">Book a seat</Link>
       </article>)}</div>
     </div>
   </section>;

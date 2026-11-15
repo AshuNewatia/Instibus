@@ -31,11 +31,11 @@ const developers: Developer[] = [
 
 export default function Developers() {
   return (
-    <footer className="border-t border-slate-700 bg-slate-950 text-slate-300">
+    <footer className="border-t border-line bg-surface text-ink">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
         {/* Section heading */}
         <div className="max-w-2xl">
-          <div className="flex items-center gap-2 text-teal-300">
+          <div className="flex items-center gap-2 text-accent">
             <Code2 className="h-5 w-5" />
 
             <p className="text-xs font-bold uppercase tracking-[0.18em]">
@@ -43,11 +43,11 @@ export default function Developers() {
             </p>
           </div>
 
-          <h2 className="mt-3 text-2xl font-black tracking-tight text-white sm:text-3xl">
+          <h2 className="mt-3 font-heading text-2xl font-bold tracking-tight text-ink sm:text-3xl">
             Meet the developers
           </h2>
 
-          <p className="mt-2 text-sm leading-6 text-slate-400">
+          <p className="mt-2 text-base leading-6 text-muted">
             The team behind the InstiBus campus transit portal.
           </p>
         </div>
@@ -57,33 +57,33 @@ export default function Developers() {
           {developers.map((developer) => (
             <article
               key={developer.name}
-              className="group rounded-2xl border border-slate-700 bg-slate-900 p-5 transition duration-300 hover:-translate-y-1 hover:border-teal-500 hover:shadow-lg hover:shadow-teal-950/30"
+              className="group rounded-2xl border border-line bg-background p-5 transition hover:border-accent"
             >
               {/* Avatar */}
-              <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-teal-700/50 bg-teal-950 text-lg font-black text-teal-300">
+              <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-line bg-accent-soft font-heading text-lg font-bold text-accent">
                 {developer.initials}
               </div>
 
               {/* Name and role */}
-              <h3 className="mt-5 text-base font-extrabold leading-snug text-white">
+              <h3 className="mt-5 font-heading text-base font-bold leading-snug text-ink">
                 {developer.name}
               </h3>
 
-              <p className="mt-1 text-sm font-semibold text-teal-300">
+              <p className="mt-1 text-sm font-semibold text-accent">
                 {developer.role}
               </p>
 
               {/* Institute */}
-              <div className="mt-5 flex items-center gap-2 border-t border-slate-700 pt-4 text-xs text-slate-400">
-                <GraduationCap className="h-4 w-4 text-slate-500" />
+              <div className="mt-5 flex items-center gap-2 border-t border-line pt-4 text-sm text-muted">
+                <GraduationCap className="h-4 w-4 text-muted" />
                 <span>IIT Indore</span>
               </div>
             </article>
           ))}
         </div>
 
-        <div className="mt-10 border-t border-slate-800 pt-5">
-          <p className="text-xs text-slate-500">
+        <div className="mt-10 border-t border-line pt-5">
+          <p className="text-sm text-muted">
             InstiBus Transit · IIT Indore
           </p>
         </div>

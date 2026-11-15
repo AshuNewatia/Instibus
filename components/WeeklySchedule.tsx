@@ -64,22 +64,22 @@ export default function WeeklySchedule({
       {/* Heading */}
       <div className="mb-7 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-teal-300">
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">
             Find your ride
           </p>
 
-          <h2 className="mt-2 text-2xl font-black tracking-tight text-white sm:text-3xl">
+          <h2 className="mt-2 font-heading text-2xl font-bold tracking-tight text-ink sm:text-3xl">
             Weekly bus schedules
           </h2>
 
-          <p className="mt-2 text-sm text-slate-400">
+          <p className="mt-2 text-base text-muted">
             Choose a date to see its recurring trips.
           </p>
         </div>
 
         {!loading && (
-          <div className="inline-flex w-fit items-center gap-2 rounded-full border border-slate-700 bg-slate-800 px-4 py-2 text-xs font-semibold text-slate-300">
-            <BusFront className="h-4 w-4 text-teal-300" />
+          <div className="inline-flex w-fit items-center gap-2 rounded-lg border border-line bg-surface px-4 py-2 text-sm font-semibold text-muted">
+            <BusFront className="h-4 w-4 text-accent" />
 
             {filtered.length}{' '}
             {filtered.length === 1 ? 'trip' : 'trips'} found
@@ -89,7 +89,7 @@ export default function WeeklySchedule({
 
       {/* Day filter */}
       <div
-        className="mb-7 flex flex-wrap gap-2 rounded-2xl border border-slate-700/80 bg-slate-800/70 p-2"
+        className="mb-7 flex flex-wrap gap-2 rounded-2xl border border-line bg-surface p-2"
         aria-label="Filter by day"
       >
         {dates.map((item) => (
@@ -100,8 +100,8 @@ export default function WeeklySchedule({
             aria-pressed={selectedDate === item.key}
             className={`rounded-xl px-4 py-2 text-xs font-bold transition ${
               selectedDate === item.key
-                ? 'bg-teal-200 text-slate-950 shadow-sm'
-                : 'text-slate-300 hover:bg-slate-700 hover:text-white'
+                ? 'bg-accent text-on-accent'
+                : 'text-muted hover:bg-accent-soft hover:text-ink'
             }`}
           >
             {item.label}
@@ -111,22 +111,22 @@ export default function WeeklySchedule({
 
       {/* Loading state */}
       {loading ? (
-        <div className="rounded-2xl border border-slate-700 bg-slate-800 p-12 text-center">
-          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-slate-600 border-t-teal-300" />
+        <div className="rounded-2xl border border-line bg-surface p-12 text-center">
+          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-line border-t-accent" />
 
-          <p className="mt-4 text-sm text-slate-300">
+          <p className="mt-4 text-base text-muted">
             Loading bus schedules…
           </p>
         </div>
       ) : filtered.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-700 bg-slate-800/70 p-12 text-center">
-          <BusFront className="mx-auto h-9 w-9 text-slate-500" />
+        <div className="rounded-2xl border border-dashed border-line bg-surface p-12 text-center">
+          <BusFront className="mx-auto h-9 w-9 text-muted" />
 
-          <h3 className="mt-4 font-bold text-white">
+          <h3 className="mt-4 font-heading font-bold text-ink">
             No trips found
           </h3>
 
-          <p className="mt-2 text-sm text-slate-400">
+          <p className="mt-2 text-base text-muted">
             Try another day or change your route search.
           </p>
         </div>
@@ -144,18 +144,18 @@ export default function WeeklySchedule({
             return (
               <article
                 key={`${bus.id}-${bus.travel_date}`}
-                className="group flex flex-col justify-between overflow-hidden rounded-3xl border border-slate-700/80 bg-slate-800 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-teal-500/50 hover:shadow-xl hover:shadow-slate-950/20"
+                className="group first:border-accent first:bg-accent-soft/30 flex flex-col justify-between overflow-hidden rounded-2xl border border-line bg-surface transition hover:-translate-y-0.5 hover:border-accent"
               >
                 <div className="p-5 sm:p-6">
                   {/* Day and bus number */}
                   <div className="flex items-start justify-between gap-3">
-                    <span className="inline-flex items-center gap-1.5 rounded-lg border border-teal-200/20 bg-teal-200/10 px-3 py-1.5 text-[11px] font-bold text-teal-200">
+                    <span className="inline-flex items-center gap-1.5 rounded-lg border border-accent px-3 py-1.5 text-xs font-bold text-accent">
                       <CalendarDays className="h-3.5 w-3.5" />
 
                       {selected?.label || bus.day_of_week || 'Recurring service'}
                     </span>
 
-                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-400">
+                    <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted">
                       <BusFront className="h-4 w-4" />
 
                       {bus.bus_number}
@@ -164,13 +164,13 @@ export default function WeeklySchedule({
 
                   {/* Departure time */}
                   <div className="mt-6">
-                    <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">
+                    <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.16em] text-muted">
                       <Clock3 className="h-3.5 w-3.5" />
 
                       Departure
                     </p>
 
-                    <p className="mt-1 text-3xl font-black tracking-tight text-white">
+                    <p className="mt-1 font-mono text-3xl font-bold tabular-nums tracking-tight text-ink">
                       {bus.departure_time
                         ? String(bus.departure_time).slice(0, 5)
                         : '--:--'}
@@ -178,36 +178,38 @@ export default function WeeklySchedule({
                   </div>
 
                   {/* Route */}
-                  <div className="mt-4 flex items-center gap-2 text-sm font-bold text-slate-200">
+                  <div className="mt-4 flex items-center gap-2 text-base font-bold text-ink">
                     <span>{bus.route_from}</span>
 
-                    <ArrowRight className="h-4 w-4 shrink-0 text-teal-400" />
+                    <ArrowRight className="h-4 w-4 shrink-0 text-accent" />
 
                     <span>{bus.route_to}</span>
                   </div>
 
                   {/* Seats and fare */}
-                  <div className="mt-6 grid grid-cols-2 gap-4 border-t border-slate-700 pt-5">
+                  <div className="mt-6 grid grid-cols-2 gap-4 border-t border-line pt-5">
                     <div>
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                      <p className="text-xs font-bold uppercase tracking-wider text-muted">
                         Availability
                       </p>
 
                       <div className="mt-2">
                         {bus.legacy_unresolved ? (
-                          <span className="text-xs font-bold text-amber-300">Availability pending review</span>
+                          <span className="text-xs font-bold text-warn">Availability pending review</span>
                         ) : isFull ? (
-                          <span className="inline-flex rounded-full bg-rose-400/10 px-2.5 py-1 text-xs font-bold text-rose-300">
+                          <span className="inline-flex items-center gap-1.5 rounded-lg border border-danger bg-danger-surface px-2.5 py-1 text-xs font-bold text-danger">
+                            <BusFront className="h-3.5 w-3.5" />
                             Bus full
                           </span>
                         ) : (
                           <span
-                            className={`inline-flex rounded-full px-2.5 py-1 text-xs font-bold ${
+                            className={`inline-flex items-center gap-1.5 rounded-lg border border-line px-2.5 py-1 text-xs font-bold ${
                               isAlmostFull
-                                ? 'bg-amber-400/10 text-amber-300'
-                                : 'bg-teal-400/10 text-teal-300'
+                                ? 'bg-warn-surface text-warn'
+                                : 'bg-accent-soft text-accent'
                             }`}
                           >
+                            <BusFront className="h-3.5 w-3.5" />
                             {seats}{' '}
                             {seats === 1 ? 'seat' : 'seats'} left
                           </span>
@@ -215,7 +217,7 @@ export default function WeeklySchedule({
                       </div>
 
                       {waiting > 0 && (
-                        <p className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-amber-300">
+                        <p className="mt-2 flex items-center gap-1.5 text-sm font-semibold text-warn">
                           <Users className="h-3.5 w-3.5" />
 
                           {waiting} waiting
@@ -224,29 +226,29 @@ export default function WeeklySchedule({
                     </div>
 
                     <div className="text-right">
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                      <p className="text-xs font-bold uppercase tracking-wider text-muted">
                         Fare
                       </p>
 
-                      <p className="mt-1 text-xl font-black text-white">
+                      <p className="mt-1 font-mono text-xl font-bold tabular-nums text-ink">
                         ₹{Number(bus.fare).toLocaleString('en-IN')}
                       </p>
 
-                      <p className="text-[11px] text-slate-400">
+                      <p className="text-xs text-muted">
                         per seat
                       </p>
                     </div>
                   </div>
 
                   {/* Driver and stops */}
-                  <details className="mt-5 rounded-xl border border-slate-700 bg-slate-900/40 text-xs text-slate-300">
-                    <summary className="cursor-pointer px-3 py-2.5 font-semibold transition hover:text-teal-200">
+                  <details className="mt-5 rounded-[14px] border border-line bg-background text-sm text-muted">
+                    <summary className="cursor-pointer px-3 py-2.5 font-semibold transition hover:text-accent">
                       Driver and stops
                     </summary>
 
-                    <div className="space-y-2 border-t border-slate-700 px-3 py-3">
+                    <div className="space-y-2 border-t border-line px-3 py-3">
                       <p>
-                        <span className="text-slate-500">
+                        <span className="text-muted">
                           Driver:
                         </span>{' '}
 
@@ -254,7 +256,7 @@ export default function WeeklySchedule({
                       </p>
 
                       <p className="flex items-start gap-1.5">
-                        <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-teal-400" />
+                        <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" />
 
                         <span>
                           {bus.stops?.length
@@ -272,11 +274,7 @@ export default function WeeklySchedule({
                     type="button"
                     onClick={() => onSelectBus(bus)}
                     disabled={bus.legacy_unresolved}
-                    className={`flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold transition disabled:cursor-not-allowed disabled:opacity-50 ${
-                      isFull
-                        ? 'border border-amber-300/40 bg-amber-300/10 text-amber-200 hover:bg-amber-300/20'
-                        : 'bg-teal-200 text-slate-950 hover:bg-teal-300'
-                    }`}
+                    className="ticket-button flex min-h-12 w-full items-center justify-center gap-2 px-5 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {bus.legacy_unresolved ? 'Unavailable until records are reviewed' : isFull ? 'Join waitlist' : 'Book ticket'}
 

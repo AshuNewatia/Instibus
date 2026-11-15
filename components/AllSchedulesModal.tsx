@@ -27,28 +27,28 @@ export default function AllSchedulesModal({
       role="dialog"
       aria-modal="true"
       aria-label="All schedules"
-      className="fixed inset-0 z-50 overflow-y-auto bg-slate-950/50 backdrop-blur-sm"
+      className="fixed inset-0 z-50 overflow-y-auto bg-ink/50"
     >
-      <div className="min-h-screen bg-slate-900 pb-8">
-        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-700 bg-slate-900 px-4 py-4">
-          <h2 className="text-lg font-black text-white">
+      <div className="min-h-screen bg-background pb-8 text-ink">
+        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-surface px-4 py-4">
+          <h2 className="font-heading text-lg font-bold text-ink">
             Weekly Schedule
           </h2>
 
           <button
             onClick={onClose}
-            className="rounded-lg bg-teal-300 px-4 py-2 text-sm font-bold text-slate-950 hover:bg-teal-400"
+            className="min-h-11 rounded-[14px] border border-line bg-surface px-4 text-sm font-bold text-ink hover:bg-accent-soft"
           >
             Close
           </button>
         </div>
 
         {error ? (
-          <p role="alert" className="p-6 text-slate-200">
+          <p role="alert" className="m-4 rounded-[14px] bg-danger-surface p-4 text-danger">
             {error}
           </p>
         ) : (
-          <div className="bg-slate-900">
+          <div className="bg-background">
             <WeeklySchedule
               schedules={schedules}
               loading={loading}

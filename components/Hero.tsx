@@ -87,13 +87,13 @@ function LocationPicker({
     <div ref={root} className="relative">
       <label
         htmlFor={id}
-        className="mb-2 block text-xs font-semibold text-slate-300"
+        className="mb-2 block text-sm font-semibold text-muted"
       >
         {label}
       </label>
 
-      <div className="flex items-center rounded-xl border border-slate-600 bg-slate-900 px-3 focus-within:border-teal-400 focus-within:ring-2 focus-within:ring-teal-900">
-        <MapPin className="mr-2 h-4 w-4 shrink-0 text-teal-300" />
+      <div className="flex min-h-12 items-center rounded-[14px] border border-line bg-background px-3 focus-within:border-accent focus-within:ring-2 focus-within:ring-accent-soft">
+        <MapPin className="mr-2 h-4 w-4 shrink-0 text-accent" />
 
         <input
           id={id}
@@ -116,7 +116,7 @@ function LocationPicker({
             setOpen(true);
           }}
           onKeyDown={handleKeyDown}
-          className="min-w-0 flex-1 bg-transparent py-3 text-sm text-white outline-none placeholder:text-slate-400"
+          className="min-w-0 flex-1 bg-transparent py-3 text-base text-ink outline-none placeholder:text-muted"
         />
 
         <button
@@ -126,15 +126,15 @@ function LocationPicker({
             setOpen(!open);
             setActive(-1);
           }}
-          className="rounded p-1 text-slate-400 hover:text-teal-300"
+          className="rounded p-1 text-muted hover:text-accent"
         >
           <ChevronDown className="h-4 w-4" />
         </button>
       </div>
 
       {open && (
-        <div className="absolute left-0 right-0 top-full z-30 mt-2 overflow-hidden rounded-xl border border-slate-600 bg-slate-800 shadow-xl">
-          <div className="border-b border-slate-700 px-4 py-2 text-[11px] font-bold uppercase tracking-wide text-slate-400">
+        <div className="absolute left-0 right-0 top-full z-30 mt-2 overflow-hidden rounded-2xl border border-line bg-surface">
+          <div className="border-b border-line px-4 py-2 text-[11px] font-bold uppercase tracking-wide text-muted">
             Available locations
           </div>
 
@@ -154,18 +154,18 @@ function LocationPicker({
                 onMouseEnter={() => setActive(index)}
                 className={`flex cursor-pointer items-center gap-2 px-4 py-2.5 text-sm ${
                   index === active
-                    ? 'bg-teal-900 text-teal-100'
-                    : 'text-slate-200 hover:bg-slate-700'
+                    ? 'bg-accent-soft text-accent'
+                    : 'text-ink hover:bg-accent-soft'
                 }`}
               >
-                <MapPin className="h-4 w-4 shrink-0 text-teal-400" />
+                <MapPin className="h-4 w-4 shrink-0 text-accent" />
                 {option}
               </li>
             ))}
           </ul>
 
           {matches.length === 0 && (
-            <p className="px-4 py-3 text-sm text-slate-400">
+            <p className="px-4 py-3 text-sm text-muted">
               No matching locations found.
             </p>
           )}
@@ -205,10 +205,10 @@ export default function Hero({
   ].sort();
 
   return (
-    <section className="border-b border-slate-700 bg-slate-900 text-white">
+    <section className="border-b border-line bg-surface text-ink">
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 md:py-12">
         <div className="max-w-2xl">
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-teal-300">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-accent">
             IIT Indore campus transport
           </p>
 
@@ -216,7 +216,7 @@ export default function Hero({
             Find your next ride.
           </h1>
 
-          <p className="mt-3 text-sm leading-6 text-slate-300 sm:text-base">
+          <p className="mt-3 text-base leading-6 text-muted">
             Search for a route and choose a departure from the weekly
             schedule.
           </p>
@@ -228,14 +228,14 @@ export default function Hero({
             onSearch();
           }}
           aria-label="Search routes"
-          className="mt-7 rounded-2xl border border-slate-700 bg-slate-800 p-4 text-white shadow-lg sm:p-5"
+          className="mt-7 rounded-2xl border border-line bg-background p-4 text-ink sm:p-5"
         >
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-sm font-extrabold">
               Search routes
             </h2>
 
-            <span className="text-xs text-slate-400">
+            <span className="text-sm text-muted">
               Leave blank to see all trips
             </span>
           </div>
@@ -259,7 +259,7 @@ export default function Hero({
 
             <button
               type="submit"
-              className="flex items-center justify-center gap-2 rounded-xl bg-teal-700 px-7 py-3 text-sm font-bold text-white transition hover:bg-teal-800"
+              className="flex min-h-12 items-center justify-center gap-2 rounded-[14px] bg-accent px-5 text-base font-bold text-on-accent hover:brightness-95"
             >
               <Search className="h-4 w-4" />
               Search trips

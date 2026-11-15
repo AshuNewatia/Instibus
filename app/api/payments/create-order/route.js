@@ -22,23 +22,16 @@ export async function POST(request) {
     if (!seats) return Response.json({ error: 'Trip not found.' }, { status: 404 });
 
     const { rows: mine } = await client.query(
-      'SELECT 1 FROM transit.active_bookings WHERE trip_id=$1 AND travel_date=$2 AND user_id=$3 LIMIT 1',
+      'SELECT 1 FROM transit.bookings WHERE trip_id=$1 AND travel_date=$2 AND user_id=$3 LIMIT 1',
       [schedule_id, travel_date, userId]);
     if (mine.length) return Response.json({ error: 'You already have a reservation for this trip and date.' }, { status: 409 });
 
-<<<<<<< Updated upstream
     // Seats released by cancellations are held for the waitlist (see lib/seats.js).
     if (!seats.canBook)
       return Response.json({
         error: seats.onWaitlist ? 'That seat was just taken. You are still on the waitlist.'
                                 : 'This bus is full. You can join the waitlist instead.',
         full: true }, { status: 409 });
-=======
-    const { rows: [count] } = await client.query(
-      'SELECT COUNT(*)::int AS booked FROM transit.active_bookings WHERE trip_id=$1 AND travel_date=$2', [schedule_id, travel_date]);
-    if (count.booked >= Number(trip.capacity))
-      return Response.json({ error: 'This bus is full. You can join the waitlist instead.', full: true }, { status: 409 });
->>>>>>> Stashed changes
 
     const trip = { fare: seats.fare };
     const amountPaise = Math.round(Number(trip.fare) * 100);

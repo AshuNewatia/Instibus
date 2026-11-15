@@ -56,7 +56,6 @@ function hasNotDeparted(date: string | null, time: string | undefined) {
 
 export default function UserDashboard({
   user,
-<<<<<<< Updated upstream
   refreshKey = 0,
   onPaySeat,
   onChanged,
@@ -66,30 +65,6 @@ export default function UserDashboard({
   const [cancelling, setCancelling] = useState<number | null>(null);
   const [notice, setNotice] = useState('');
   const [cancelError, setCancelError] = useState('');
-=======
-}: {
-  user?: Passenger;
-}) {
-  const [revision, refresh] = useState(0);
-  const [cancelId, setCancelId] = useState<number | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState('');
-
-  async function cancelBooking(id: number) {
-    setBusy(true);
-    setNotice('');
-    try {
-      const response = await fetch('/api/bookings', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ booking_id: id }) });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || 'Could not cancel booking.');
-      setNotice(result.message);
-      setCancelId(null);
-      refresh(value => value + 1);
-      window.dispatchEvent(new Event('instibus:seats-changed'));
-    } catch (error) { setNotice(error instanceof Error ? error.message : 'Could not cancel booking.'); }
-    finally { setBusy(false); }
-  }
->>>>>>> Stashed changes
 
   const waitlist = useResource<WaitlistEntry[]>(
     '/api/waitlist',
@@ -177,29 +152,28 @@ export default function UserDashboard({
   const waitlistCount = waitlist.data?.length || 0;
 
   return (
-    <section className="min-h-[75vh] bg-slate-900 px-4 py-10 text-white sm:px-6 sm:py-14">
+    <section className="min-h-[75vh] bg-background px-4 py-10 text-ink sm:px-6 sm:py-14">
       <div className="mx-auto max-w-6xl">
-        {notice && <p role="status" className="mb-5 rounded-xl border border-teal-400/30 bg-slate-800 p-4 text-sm">{notice}</p>}
         {/* Heading */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-teal-300">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">
               Your journeys
             </p>
 
-            <h1 className="mt-2 text-3xl font-black tracking-tight sm:text-4xl">
+            <h1 className="mt-2 font-heading text-3xl font-bold tracking-tight sm:text-4xl">
               My bookings
             </h1>
 
-            <p className="mt-2 text-sm text-slate-400">
+            <p className="mt-2 text-base text-muted">
               {user
                 ? `${user.user_name} · ${user.roll_no}`
                 : 'View and manage your reserved seats.'}
             </p>
           </div>
 
-          <div className="inline-flex w-fit items-center gap-2 rounded-full border border-slate-700 bg-slate-800 px-4 py-2 text-xs font-semibold text-slate-300">
-            <Ticket className="h-4 w-4 text-teal-300" />
+          <div className="inline-flex w-fit items-center gap-2 rounded-lg border border-line bg-surface px-4 py-2 text-sm font-semibold text-muted">
+            <Ticket className="h-4 w-4 text-accent" />
 
             Your InstiBus ticket wallet
           </div>
@@ -207,44 +181,44 @@ export default function UserDashboard({
 
         {/* Summary cards */}
         <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <div className="rounded-2xl border border-slate-700 bg-slate-800 p-5">
+          <div className="rounded-2xl border border-line bg-surface p-5">
             <div className="flex items-center justify-between">
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+              <p className="text-xs font-semibold uppercase tracking-wide text-muted">
                 Paid bookings
               </p>
 
-              <CheckCircle2 className="h-5 w-5 text-teal-300" />
+              <CheckCircle2 className="h-5 w-5 text-ink" />
             </div>
 
-            <p className="mt-3 text-3xl font-black">
+            <p className="mt-3 font-mono text-3xl font-bold tabular-nums text-ink">
               {paidCount}
             </p>
           </div>
 
-          <div className="rounded-2xl border border-slate-700 bg-slate-800 p-5">
+          <div className="rounded-2xl border border-line bg-surface p-5">
             <div className="flex items-center justify-between">
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+              <p className="text-xs font-semibold uppercase tracking-wide text-muted">
                 Payment pending
               </p>
 
-              <Clock3 className="h-5 w-5 text-amber-300" />
+              <Clock3 className="h-5 w-5 text-warn" />
             </div>
 
-            <p className="mt-3 text-3xl font-black">
+            <p className="mt-3 font-mono text-3xl font-bold tabular-nums text-ink">
               {pendingCount}
             </p>
           </div>
 
-          <div className="rounded-2xl border border-slate-700 bg-slate-800 p-5">
+          <div className="rounded-2xl border border-line bg-surface p-5">
             <div className="flex items-center justify-between">
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+              <p className="text-xs font-semibold uppercase tracking-wide text-muted">
                 Waitlisted trips
               </p>
 
-              <Hourglass className="h-5 w-5 text-amber-300" />
+              <Hourglass className="h-5 w-5 text-warn" />
             </div>
 
-            <p className="mt-3 text-3xl font-black">
+            <p className="mt-3 font-mono text-3xl font-bold tabular-nums text-ink">
               {waitlistCount}
             </p>
           </div>
@@ -252,7 +226,7 @@ export default function UserDashboard({
 
         {/* Loading and errors */}
         {loading && (
-          <div className="mt-8 rounded-2xl border border-slate-700 bg-slate-800 p-8 text-center text-sm text-slate-300">
+          <div className="mt-8 rounded-2xl border border-line bg-surface p-8 text-center text-base text-muted">
             Loading your bookings…
           </div>
         )}
@@ -260,7 +234,7 @@ export default function UserDashboard({
         {error && (
           <p
             role="alert"
-            className="mt-8 rounded-2xl border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-200"
+            className="mt-8 rounded-[14px] border border-danger bg-danger-surface p-4 text-sm text-danger"
           >
             {error}
           </p>
@@ -269,7 +243,7 @@ export default function UserDashboard({
         {waitlist.error && (
           <p
             role="alert"
-            className="mt-5 rounded-2xl border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-200"
+            className="mt-5 rounded-[14px] border border-danger bg-danger-surface p-4 text-sm text-danger"
           >
             {waitlist.error}
           </p>
@@ -278,7 +252,7 @@ export default function UserDashboard({
         {notice && (
           <p
             role="status"
-            className="mt-5 rounded-2xl border border-teal-400/30 bg-teal-400/10 p-4 text-sm text-teal-100"
+            className="mt-5 rounded-[14px] border border-line bg-accent-soft p-4 text-sm text-ink"
           >
             {notice}
           </p>
@@ -287,7 +261,7 @@ export default function UserDashboard({
         {cancelError && (
           <p
             role="alert"
-            className="mt-5 rounded-2xl border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-200"
+            className="mt-5 rounded-[14px] border border-danger bg-danger-surface p-4 text-sm text-danger"
           >
             {cancelError}
           </p>
@@ -297,15 +271,15 @@ export default function UserDashboard({
         {!!waitlist.data?.length && (
           <div className="mt-10">
             <div className="mb-4">
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-amber-300">
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-warn">
                 Your waitlist
               </p>
 
-              <h2 className="mt-2 text-xl font-black">
+              <h2 className="mt-2 font-heading text-xl font-bold text-ink">
                 Waiting for a seat
               </h2>
 
-              <p className="mt-1 text-sm text-slate-400">
+              <p className="mt-1 text-base text-muted">
                 No payment is needed to wait. When a seat opens up, you can
                 pay for it here.
               </p>
@@ -315,28 +289,28 @@ export default function UserDashboard({
               {waitlist.data.map((entry) => (
                 <article
                   key={entry.waitlist_id}
-                  className="rounded-3xl border border-amber-400/20 bg-slate-800 p-5 sm:p-6"
+                  className="rounded-2xl border border-warn bg-surface p-5 sm:p-6"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-400/10 px-3 py-1.5 text-xs font-bold text-amber-300">
+                    <span className="inline-flex items-center gap-1.5 rounded-lg border border-warn bg-warn-surface px-3 py-1.5 text-xs font-bold text-warn">
                       <Hourglass className="h-3.5 w-3.5" />
                       Waitlisted
                     </span>
 
-                    <span className="text-xs font-semibold text-slate-400">
+                    <span className="text-sm font-semibold text-muted">
                       {entry.waiting_count} waiting
                     </span>
                   </div>
 
-                  <div className="mt-5 flex items-center gap-2 text-lg font-extrabold">
+                  <div className="mt-5 flex items-center gap-2 font-heading text-lg font-bold text-ink">
                     <span>{entry.origin}</span>
 
-                    <ArrowRight className="h-4 w-4 shrink-0 text-teal-300" />
+                    <ArrowRight className="h-4 w-4 shrink-0 text-accent" />
 
                     <span>{entry.destination}</span>
                   </div>
 
-                  <p className="mt-2 flex items-center gap-2 text-sm text-slate-400">
+                  <p className="mt-2 flex items-center gap-2 font-mono text-sm tabular-nums text-muted">
                     <CalendarDays className="h-4 w-4" />
 
                     {entry.travel_date || 'Legacy booking: date unavailable'} · {entry.day_of_week}
@@ -346,15 +320,15 @@ export default function UserDashboard({
 
                   {/* Waitlist status */}
                   {entry.open_seats > 0 ? (
-                    <div className="mt-5 rounded-2xl border border-teal-400/40 bg-teal-400/10 p-4">
-                      <div className="flex items-center gap-2 text-xs font-bold text-teal-200">
-                        <span className="h-2 w-2 rounded-full bg-teal-300" />
+                    <div className="mt-5 rounded-2xl border border-accent bg-accent-soft p-4">
+                      <div className="flex items-center gap-2 text-sm font-bold text-accent">
+                        <CheckCircle2 className="h-4 w-4" />
                         {entry.open_seats === 1
                           ? 'A seat is open'
                           : `${entry.open_seats} seats are open`}
                       </div>
 
-                      <p className="mt-2 text-xs leading-5 text-slate-300">
+                      <p className="mt-2 text-sm leading-6 text-ink">
                         Seats are open to everyone on this waitlist, and the
                         first to pay gets one.
                       </p>
@@ -362,19 +336,19 @@ export default function UserDashboard({
                       <button
                         type="button"
                         onClick={() => payForOpenSeat(entry)}
-                        className="mt-3 w-full rounded-xl bg-teal-200 px-4 py-3 text-sm font-bold text-slate-950 transition hover:bg-teal-300"
+                        className="mt-3 min-h-12 w-full rounded-[14px] bg-accent px-5 text-base font-bold text-on-accent"
                       >
                         Pay ₹{Number(entry.fare).toFixed(2)} for this seat
                       </button>
                     </div>
                   ) : (
-                    <div className="mt-5 rounded-2xl border border-slate-700 bg-slate-900/50 p-4">
-                      <div className="flex items-center gap-2 text-xs font-bold text-amber-200">
-                        <span className="h-2 w-2 rounded-full bg-amber-300" />
+                    <div className="mt-5 rounded-2xl border border-line bg-background p-4">
+                      <div className="flex items-center gap-2 text-sm font-bold text-warn">
+                        <Clock3 className="h-4 w-4" />
                         Joined waitlist
                       </div>
 
-                      <p className="mt-2 text-xs leading-5 text-slate-400">
+                      <p className="mt-2 text-sm leading-6 text-muted">
                         If someone cancels, a seat opens here and you can pay
                         for it. Check back, or reload this page.
                       </p>
@@ -389,11 +363,11 @@ export default function UserDashboard({
         {/* Bookings heading */}
         {!loading && (
           <div className="mb-4 mt-10">
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-teal-300">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-accent">
               Your tickets
             </p>
 
-            <h2 className="mt-2 text-xl font-black">
+            <h2 className="mt-2 font-heading text-xl font-bold text-ink">
               Reserved journeys
             </h2>
           </div>
@@ -401,16 +375,16 @@ export default function UserDashboard({
 
         {/* Empty state */}
         {!loading && bookings?.length === 0 && (
-          <div className="rounded-3xl border border-dashed border-slate-700 bg-slate-800/70 p-10 text-center sm:p-14">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-teal-400/10">
-              <Ticket className="h-7 w-7 text-teal-300" />
+          <div className="rounded-2xl border border-dashed border-line bg-surface p-10 text-center sm:p-14">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-accent-soft">
+              <Ticket className="h-7 w-7 text-accent" />
             </div>
 
-            <h3 className="mt-4 text-lg font-bold">
+            <h3 className="mt-4 font-heading text-lg font-bold text-ink">
               No bookings yet
             </h3>
 
-            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-400">
+            <p className="mx-auto mt-2 max-w-md text-base leading-6 text-muted">
               Choose a trip from the timetable to reserve your first seat.
             </p>
           </div>
@@ -424,20 +398,20 @@ export default function UserDashboard({
             return (
               <article
                 key={booking.booking_id}
-                className="overflow-hidden rounded-3xl border border-slate-700 bg-slate-800 shadow-lg shadow-slate-950/10"
+                className="overflow-hidden rounded-2xl border border-line bg-surface"
               >
                 <div className="p-5 sm:p-6">
                   {/* Header */}
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="rounded-lg border border-slate-700 bg-slate-900/70 px-3 py-1.5 font-mono text-xs font-bold text-slate-300">
+                    <span className="rounded-lg border border-line bg-background px-3 py-1.5 font-mono text-xs font-bold tabular-nums text-muted">
                       IB-{booking.booking_id}
                     </span>
 
                     <span
                       className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold ${
                         isPaid
-                          ? 'bg-teal-400/10 text-teal-300'
-                          : 'bg-amber-400/10 text-amber-300'
+                          ? 'border border-line bg-surface text-ink'
+                          : 'border border-warn bg-warn-surface text-warn'
                       }`}
                     >
                       {isPaid ? (
@@ -456,28 +430,28 @@ export default function UserDashboard({
 
                   {/* Route */}
                   <div className="mt-6">
-                    <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-400">
+                    <p className="text-xs font-bold uppercase tracking-[0.16em] text-muted">
                       Journey
                     </p>
 
-                    <div className="mt-2 flex items-center gap-2 text-lg font-black sm:text-xl">
+                    <div className="mt-2 flex items-center gap-2 font-heading text-lg font-bold text-ink sm:text-xl">
                       <span>{booking.origin}</span>
 
-                      <ArrowRight className="h-5 w-5 shrink-0 text-teal-300" />
+                      <ArrowRight className="h-5 w-5 shrink-0 text-accent" />
 
                       <span>{booking.destination}</span>
                     </div>
                   </div>
 
                   {/* Trip details */}
-                  <div className="mt-5 grid grid-cols-2 gap-4 rounded-2xl bg-slate-900/60 p-4">
+                  <div className="mt-5 grid grid-cols-2 gap-4 rounded-2xl border border-line bg-background p-4">
                     <div>
-                      <p className="text-[10px] font-bold uppercase tracking-wide text-slate-500">
+                      <p className="text-xs font-bold uppercase tracking-wide text-muted">
                         Departure
                       </p>
 
-                      <p className="mt-1 flex items-center gap-1.5 text-sm font-semibold text-slate-200">
-                        <CalendarDays className="h-4 w-4 text-teal-300" />
+                      <p className="mt-1 flex items-center gap-1.5 font-mono text-sm font-semibold tabular-nums text-ink">
+                        <CalendarDays className="h-4 w-4 text-accent" />
 
                         {booking.travel_date || 'Legacy booking: date unavailable'} · {booking.day_of_week}
                         {' · '}
@@ -486,38 +460,29 @@ export default function UserDashboard({
                     </div>
 
                     <div className="text-right">
-                      <p className="text-[10px] font-bold uppercase tracking-wide text-slate-500">
+                      <p className="text-xs font-bold uppercase tracking-wide text-muted">
                         {isPaid ? 'Amount paid' : 'Fare'}
                       </p>
 
-                      <p className="mt-1 text-lg font-black text-white">
+                      <p className="mt-1 font-mono text-lg font-bold tabular-nums text-ink">
                         ₹{isPaid ? booking.paid : booking.fare}
                       </p>
                     </div>
                   </div>
 
                   {/* Status explanation */}
-                  <p className="mt-4 text-xs leading-5 text-slate-400">
+                  <p className="mt-4 text-sm leading-6 text-muted">
                     {isPaid
                       ? 'Your payment is recorded. Download your boarding pass below.'
                       : 'Your seat is reserved. Complete payment to download your boarding pass.'}
                   </p>
 
                   {/* Download / payment */}
-                  {booking.can_cancel && <div className="mt-4">
-                    {cancelId === booking.booking_id ? <div className="rounded-xl border border-rose-400/30 p-3 text-sm">
-                      <p>Cancel this seat? {isPaid ? 'Your refund will need support review and is not issued automatically.' : 'This releases your reservation.'}</p>
-                      <div className="mt-3 flex gap-4">
-                        <button disabled={busy} onClick={() => cancelBooking(booking.booking_id)} className="font-bold text-rose-200 disabled:opacity-50">{busy ? 'Cancelling…' : 'Confirm cancellation'}</button>
-                        <button disabled={busy} onClick={() => setCancelId(null)} className="text-slate-300">Keep booking</button>
-                      </div>
-                    </div> : <button disabled={busy} onClick={() => setCancelId(booking.booking_id)} className="text-sm font-semibold text-rose-200 underline">Cancel booking</button>}
-                  </div>}
                   {isPaid ? (
                     <a
                       href={`/api/boarding-pass/${booking.booking_id}`}
                       download
-                      className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-teal-200 px-4 py-3 text-sm font-bold text-slate-950 transition hover:bg-teal-300"
+                      className="mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-[14px] bg-accent px-5 text-sm font-bold text-on-accent"
                     >
                       <Download className="h-4 w-4" />
                       Download boarding pass
@@ -536,7 +501,7 @@ export default function UserDashboard({
                       type="button"
                       disabled={cancelling === booking.booking_id}
                       onClick={() => void cancelBooking(booking)}
-                      className="mt-3 w-full rounded-xl border border-rose-400/40 px-4 py-2.5 text-sm font-bold text-rose-200 transition hover:bg-rose-500/10 disabled:opacity-50"
+                      className="mt-3 min-h-11 w-full rounded-[14px] border border-danger px-4 py-2.5 text-sm font-bold text-danger transition hover:bg-danger-surface disabled:opacity-50"
                     >
                       {cancelling === booking.booking_id
                         ? 'Cancelling…'

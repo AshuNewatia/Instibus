@@ -1,11 +1,10 @@
-import Developers from '@/components/Developers';
+import ThemeToggle from '@/components/ThemeToggle';
+import Image from 'next/image';
 
 import {
   ArrowRight,
   Bus,
-  CalendarDays,
   ShieldCheck,
-  Ticket,
 } from 'lucide-react';
 
 export const metadata = {
@@ -61,9 +60,9 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
     ? ERRORS[error as keyof typeof ERRORS] : undefined;
 
   return (
-    <main className="min-h-screen bg-slate-900 text-white">
+    <main className="min-h-screen bg-background text-ink">
       {/* Top strip */}
-      <div className="flex justify-between bg-slate-950 px-4 py-1.5 text-[10px] font-bold tracking-wider text-teal-300 sm:px-6 sm:text-xs">
+      <div className="flex justify-between bg-accent-soft px-4 py-1.5 text-[10px] font-bold tracking-wider text-accent sm:px-6 sm:text-xs">
         <span>CAMPUS TRANSIT &amp; LOGISTICS SERVICES</span>
 
         <span className="hidden sm:inline">
@@ -72,123 +71,106 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
       </div>
 
       {/* Header */}
-      <header className="border-b border-slate-700 bg-slate-900">
-        <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-4 sm:px-6">
-          <span className="rounded-lg bg-[#99f6e4] p-2.5 text-slate-950">
-            <Bus className="h-6 w-6" />
-          </span>
+      <div className="grid min-h-[calc(100vh-29px)] lg:grid-cols-[minmax(0,1fr)_minmax(320px,0.9fr)]">
+        <div className="flex min-w-0 flex-col">
+          <header className="border-b border-line bg-surface">
+            <div className="mx-auto flex max-w-2xl items-center justify-between gap-3 px-4 py-4 sm:px-6">
+              <span className="flex items-center gap-3">
+                <span className="rounded-[14px] bg-accent p-2.5 text-on-accent">
+                  <Bus className="h-6 w-6" />
+                </span>
 
-          <div>
-            <p className="text-lg font-extrabold leading-tight tracking-tight">
-              INSTIBUS TRANSIT
-            </p>
+                <div>
+                  <p className="font-heading text-lg font-bold leading-tight tracking-tight">
+                    INSTIBUS TRANSIT
+                  </p>
 
-            <p className="text-[10px] font-medium uppercase tracking-wide text-slate-400">
-              IIT Indore campus transport
-            </p>
+                  <p className="text-[10px] font-medium uppercase tracking-wide text-muted">
+                    IIT Indore campus transport
+                  </p>
+                </div>
+              </span>
+              <ThemeToggle />
+            </div>
+          </header>
+
+          <div className="relative h-24 overflow-hidden border-b border-line lg:hidden">
+            <Image
+              src="/login-hero.webp"
+              alt="A campus bus driving along a winding road through green hills"
+              fill
+              priority
+              sizes="100vw"
+              className="object-cover object-[60%_70%] dark:brightness-75"
+            />
+          </div>
+
+          <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center px-4 py-6 sm:px-6 lg:py-8">
+            <section
+              aria-labelledby="sign-in-title"
+              className="mx-auto w-full max-w-md rounded-2xl border border-line bg-surface p-6 sm:p-8"
+            >
+              <h1
+                id="sign-in-title"
+                className="font-heading text-3xl font-bold tracking-tight"
+              >
+                Welcome back
+              </h1>
+
+              <p className="mt-2 text-sm leading-6 text-muted">
+                Sign in with your institute Google account to access InstiBus.
+              </p>
+
+              {message && (
+                <p
+                  role="alert"
+                  className="mt-5 rounded-[14px] border border-danger bg-danger-surface px-4 py-3 text-sm font-medium text-danger"
+                >
+                  {message}
+                </p>
+              )}
+
+              <a
+                href="/api/auth/google"
+                className="mt-5 flex min-h-12 w-full items-center justify-center gap-3 rounded-[14px] border border-line bg-background px-5 text-base font-bold text-ink hover:border-accent hover:bg-accent-soft"
+              >
+                <GoogleLogo />
+
+                Continue with Google
+
+                <ArrowRight className="h-4 w-4 text-muted" />
+              </a>
+
+              <div className="mt-4 flex items-start gap-3 rounded-[14px] border border-line bg-accent-soft p-4 text-sm leading-6 text-ink">
+                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
+
+                <span>
+                  Only <strong>@iiti.ac.in</strong> accounts can sign in.
+                  We read your name and email, nothing else.
+                </span>
+              </div>
+
+              <p className="mt-4 text-center text-sm text-muted">
+                IIT Indore campus shuttle service
+              </p>
+            </section>
           </div>
         </div>
-      </header>
 
-      <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-12 sm:px-6 lg:min-h-[calc(100vh-110px)] lg:grid-cols-2 lg:gap-20 lg:py-16">
-        {/* Introduction */}
-        <section>
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-teal-300">
-            Your campus, connected
+        <aside className="relative hidden min-h-[calc(100vh-29px)] overflow-hidden border-l border-line lg:block">
+          <Image
+            src="/login-hero.webp"
+            alt="A campus bus driving along a winding road through green hills"
+            fill
+            priority
+            sizes="(min-width: 1024px) 47vw, 0px"
+            className="object-cover object-[60%_70%] dark:brightness-75"
+          />
+          <p className="absolute left-6 top-6 text-xs font-mono text-ink/70">
+            IIT Indore campus transport
           </p>
-
-          <h1 className="mt-4 max-w-lg text-4xl font-black leading-tight tracking-tight sm:text-5xl">
-            Your next ride starts here.
-          </h1>
-
-          <p className="mt-4 max-w-lg text-base leading-7 text-slate-300">
-            Find campus routes, reserve your seat, and keep track of your
-            journeys in one place.
-          </p>
-
-          <div className="mt-8 grid gap-3 sm:grid-cols-2">
-            <div className="rounded-2xl border border-slate-700 bg-slate-800 p-4 shadow-sm">
-              <CalendarDays className="h-5 w-5 text-teal-300" />
-
-              <p className="mt-3 text-sm font-bold">
-                Weekly schedules
-              </p>
-
-              <p className="mt-1 text-xs leading-5 text-slate-400">
-                Find a departure that works for you.
-              </p>
-            </div>
-
-            <div className="rounded-2xl border border-slate-700 bg-slate-800 p-4 shadow-sm">
-              <Ticket className="h-5 w-5 text-teal-300" />
-
-              <p className="mt-3 text-sm font-bold">
-                Your bookings
-              </p>
-
-              <p className="mt-1 text-xs leading-5 text-slate-400">
-                Access your reserved seats in one place.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        {/* Sign-in card */}
-        <section
-          aria-labelledby="sign-in-title"
-          className="w-full max-w-md justify-self-center rounded-2xl border border-slate-700 bg-slate-800 p-6 shadow-sm sm:p-9"
-        >
-          <span className="inline-flex rounded-full border border-teal-700 bg-teal-950 px-3 py-1 text-xs font-bold text-teal-200">
-            Student portal
-          </span>
-
-          <h2
-            id="sign-in-title"
-            className="mt-5 text-3xl font-black tracking-tight"
-          >
-            Welcome back
-          </h2>
-
-          <p className="mt-2 text-sm leading-6 text-slate-300">
-            Sign in with your institute Google account to access InstiBus.
-          </p>
-
-          {message && (
-            <p
-              role="alert"
-              className="mt-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800"
-            >
-              {message}
-            </p>
-          )}
-
-          <a
-            href="/api/auth/google"
-            className="mt-8 flex w-full items-center justify-center gap-3 rounded-xl border border-slate-600 bg-slate-900 px-5 py-3.5 text-sm font-bold text-white shadow-sm transition hover:border-teal-400 hover:bg-slate-700 focus:outline-none focus-visible:ring-4 focus-visible:ring-teal-800"
-          >
-            <GoogleLogo />
-
-            Continue with Google
-
-            <ArrowRight className="h-4 w-4 text-slate-400" />
-          </a>
-
-          <div className="mt-6 flex items-start gap-3 rounded-xl bg-slate-900 p-4 text-xs leading-5 text-slate-300">
-            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-teal-300" />
-
-            <span>
-              Only <strong>@iiti.ac.in</strong> accounts can sign in.
-              We read your name and email, nothing else.
-            </span>
-          </div>
-
-          <p className="mt-6 text-center text-xs text-slate-400">
-            IIT Indore campus shuttle service
-          </p>
-        </section>
+        </aside>
       </div>
-
-      <Developers />
     </main>
   );
 }

@@ -132,7 +132,7 @@ export default function PayBooking({
         description: 'Test fare for IB-' + booking.booking_id,
 
         theme: {
-          color: '#eab308',
+          color: '#1E6B4F',
         },
 
         modal: {
@@ -184,13 +184,13 @@ export default function PayBooking({
         type="button"
         disabled={busy}
         onClick={pay}
-        className="rounded-lg bg-teal-400 px-4 py-2 text-sm font-bold disabled:opacity-50"
+        className="min-h-12 rounded-[14px] bg-accent px-5 text-sm font-bold text-on-accent disabled:opacity-50"
       >
         {busy ? 'Processing…' : 'Pay fare · Test mode'}
       </button>
 
       {message && (
-        <p role="status" className="mt-2 text-sm">
+        <p role="status" className="mt-2 rounded-[14px] bg-accent-soft p-3 text-sm text-ink">
           {message}
         </p>
       )}

@@ -12,18 +12,13 @@ export async function GET(request) {
       )
       SELECT t.trip_id AS id, to_char(d.travel_date, 'YYYY-MM-DD') AS travel_date,
         t.day_of_week, t.dept_time AS departure_time,
-        (EXISTS (SELECT 1 FROM transit.active_bookings old WHERE old.trip_id=t.trip_id AND old.travel_date IS NULL)
+        (EXISTS (SELECT 1 FROM transit.bookings old WHERE old.trip_id=t.trip_id AND old.travel_date IS NULL)
           OR EXISTS (SELECT 1 FROM public.waitlist old WHERE old.trip_id=t.trip_id AND old.travel_date IS NULL AND old.activated_booking_id IS NULL)) AS legacy_unresolved,
-<<<<<<< Updated upstream
         -- Public availability: free seats minus seats held for people on the waitlist.
         GREATEST(0, b.capacity - (SELECT COUNT(*) FROM transit.bookings bk
           WHERE bk.trip_id=t.trip_id AND bk.travel_date=d.travel_date)
           - (SELECT COUNT(*) FROM public.waitlist hold WHERE hold.trip_id=t.trip_id
           AND hold.travel_date=d.travel_date AND hold.activated_booking_id IS NULL))::int AS available_seats,
-=======
-        GREATEST(0, b.capacity - (SELECT COUNT(*) FROM transit.active_bookings bk
-          WHERE bk.trip_id=t.trip_id AND bk.travel_date=d.travel_date))::int AS available_seats,
->>>>>>> Stashed changes
         (SELECT COUNT(*)::int FROM public.waitlist w WHERE w.trip_id=t.trip_id
           AND w.travel_date=d.travel_date AND w.activated_booking_id IS NULL) AS waiting_count,
         b.bus_no AS bus_number, r.origin AS route_from, r.destination AS route_to,
