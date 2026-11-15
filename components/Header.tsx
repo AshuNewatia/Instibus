@@ -5,6 +5,7 @@ import Link from 'next/link';
 import type { Passenger, PassengerTab } from '@/types/transit';
 import {
   Bus,
+  Megaphone,
   CalendarDays,
   LogOut,
   Route,
@@ -37,6 +38,7 @@ export default function Header({
     { id: 'book', label: 'Book Trip', icon: Route },
     { id: 'dashboard', label: 'My Bookings', icon: Ticket },
     { id: 'requests', label: 'Trip Requests', icon: Bus },
+    { id: 'announcements', label: 'Announcements', icon: Megaphone },
   ] as const;
 
   return (

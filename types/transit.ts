@@ -1,6 +1,6 @@
 // Contracts for the existing API responses, not runtime input validators.
 export type Money = number | string;
-export type PassengerTab = 'book' | 'dashboard' | 'requests' | 'profile';
+export type PassengerTab = 'book' | 'dashboard' | 'requests' | 'profile' | 'announcements';
 
 export interface Passenger {
   user_id: number;
@@ -42,6 +42,7 @@ export interface BookingConfirmation {
 }
 
 export interface Booking {
+  can_cancel: boolean;
   travel_date: string | null;
   booking_id: number;
   origin: string;

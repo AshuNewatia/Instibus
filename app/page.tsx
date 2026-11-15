@@ -6,13 +6,13 @@ import Header from '@/components/Header';
 import Hero from '@/components/Hero';
 import WeeklySchedule from '@/components/WeeklySchedule';
 import UserDashboard from '@/components/UserDashboard';
-import RequestBus from '@/components/RequestBus';
 import PaymentModal from '@/components/PaymentModal';
 import BoardingPass from '@/components/BoardingPass';
 import AllSchedulesModal from '@/components/AllSchedulesModal';
 import Profile from '@/components/Profile';
 import Developers from '@/components/Developers';
 import SharedRequests from '@/components/SharedRequests';
+import Announcements from '@/components/Announcements';
 
 import { useResource } from '@/lib/useResource';
 import type { BookingConfirmation, Passenger, PassengerTab, Schedule } from '@/types/transit';
@@ -35,6 +35,25 @@ export default function Home() {
   // A trip the user was sent to from Requested trips; opened once the trip list has reloaded.
   const [pendingBook, setPendingBook] = useState<{ id: number; date: string } | null>(null);
   const [bookNotice, setBookNotice] = useState('');
+
+  useEffect(() => {
+    const update = () => refresh(value => value + 1);
+    window.addEventListener('instibus:seats-changed', update);
+    return () => window.removeEventListener('instibus:seats-changed', update);
+  }, []);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      const params = new URLSearchParams(window.location.search);
+      const id = Number(params.get('trip'));
+      const date = params.get('date');
+      if (Number.isSafeInteger(id) && id > 0 && date && /^\d{4}-\d{2}-\d{2}$/.test(date)) {
+        setPendingBook({ id, date });
+        window.history.replaceState(null, '', '/');
+      }
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     const dateKey = () => new Intl.DateTimeFormat('en-CA', {timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
@@ -60,9 +79,12 @@ export default function Home() {
     const match = (trips.data || []).find(
       (trip) => trip.id === pendingBook.id && trip.travel_date === pendingBook.date
     );
-    if (match) select(match);
-    else setBookNotice('That trip is not open for booking yet. Trips open for booking 7 days ahead.');
-    setPendingBook(null);
+    const timer = window.setTimeout(() => {
+      if (match) select(match);
+      else setBookNotice('That trip is not open for booking yet. Trips open for booking 7 days ahead.');
+      setPendingBook(null);
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, [pendingBook, trips.loading, trips.data]);
 
   const filtered = schedules.filter(
@@ -81,6 +103,7 @@ export default function Home() {
       />
 
       <main>
+        {tab === 'announcements' && <Announcements />}
         {passenger.error && (
           <p
             role="alert"
@@ -192,6 +215,7 @@ export default function Home() {
           onClose={() => select(null)}
           onWaitlisted={() => { select(null); setTab('dashboard'); refresh(value => value + 1); }}
           onSuccess={(ticket) => {
+            window.dispatchEvent(new Event('instibus:seats-changed'));
             select(null);
             setPass(ticket);
             refresh((value) => value + 1);

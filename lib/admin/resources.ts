@@ -2,6 +2,7 @@ import type { AdminResource, AdminSection } from '@/types/admin';
 
 // Display/form definitions only. Database identifiers remain on the server.
 export const adminSections: Record<AdminResource, AdminSection> = {
+  transactionLogs: { label: 'Transaction Logs', id: 'id' },
   trips: { label: 'Schedules', id: 'trip_id', fields: {
     bus_id: { label: 'Bus ID', type: 'number', min: 1 },
     route_id: { label: 'Route ID', type: 'number', min: 1 },

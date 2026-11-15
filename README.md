@@ -22,6 +22,8 @@ Only emails ending in ALLOWED_EMAIL_DOMAIN (default iiti.ac.in) can sign in. A p
 
 ## Screens
 
+Seat cancellation, live announcements, and transaction log setup: [announcements guide](docs/announcements.md). Run `database/announcements.sql` after the existing dated-booking and payment migrations before using this version.
+
 - Book Trip shows Monday through Saturday, route searches, drivers and ordered stops. Open Weekly Schedule to see the complete timetable while a search is active.
 - My Bookings shows one ticket per reserved seat and its recorded payment, if any. New reservations are unpaid. Confirming one writes to transit.bookings and updates the trip in one transaction.
 - Trip Requests lets the demo passenger submit requests for a scheduled trip and view their status.
